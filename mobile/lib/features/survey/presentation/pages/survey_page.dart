@@ -1,7 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/app_status_badge.dart';
+import '../../../../core/widgets/app_surfaces.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/survey_entity.dart';
 import '../cubit/survey_cubit.dart';
 
@@ -39,7 +45,20 @@ class _SurveyPageState extends State<SurveyPage> {
     super.dispose();
   }
 
-  void _onSubmit() {
+  Future<void> _onSubmit() async {
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      title: 'Kirim Penilaian Survei?',
+      message:
+          'Terima kasih sudah meluangkan waktu. Penilaian yang dikirim akan langsung dicatat dan tidak dapat diubah kembali.',
+      confirmLabel: 'Ya, Kirim Penilaian',
+      cancelLabel: 'Periksa Lagi',
+      icon: Icons.star_rounded,
+      confirmVariant: AppButtonVariant.cta,
+    );
+
+    if (!confirmed || !mounted) return;
+
     context.read<SurveyCubit>().submit(
           SurveySubmission(
             respondentName: _nameCtrl.text.trim(),
@@ -71,144 +90,168 @@ class _SurveyPageState extends State<SurveyPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Survei Kepuasan Konsumen')),
-      body: BlocConsumer<SurveyCubit, SurveyState>(
-        listener: (context, state) {
-          if (state.submitStatus == SurveySubmitStatus.failure &&
-              state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage!),
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-            );
-          }
-        },
-        builder: (context, state) {
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            children: [
-              _SummaryBanner(summary: state.summary),
-              const SizedBox(height: 16),
-              if (state.submitStatus == SurveySubmitStatus.submitted)
-                _ThankYouCard(onFillAgain: _resetForm)
-              else
-                _buildSurveyForm(state),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildSurveyForm(SurveyState state) {
-    final isSubmitting = state.submitStatus == SurveySubmitStatus.submitting;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      body: AppBackdrop(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Bantu Kami Meningkatkan Layanan',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            const AppPageHeader(
+              leadingIcon: Icons.star_rounded,
+              title: 'Survei Kepuasan',
+              subtitle: 'Bantu kami meningkatkan kualitas layanan BPS',
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Berikan penilaian Anda terhadap layanan data BPS Kabupaten Banyuasin (skala 1–5 bintang).',
-              style: TextStyle(fontSize: 12.5, color: Colors.blueGrey.shade600),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedService,
-              decoration: const InputDecoration(
-                labelText: 'Layanan yang Digunakan',
-                prefixIcon: Icon(Icons.layers_outlined),
-              ),
-              items: _serviceOptions
-                  .map(
-                    (service) => DropdownMenuItem(
-                      value: service,
-                      child: Text(service),
+            Expanded(
+              child: BlocConsumer<SurveyCubit, SurveyState>(
+                listener: (context, state) {
+                  if (state.submitStatus == SurveySubmitStatus.failure &&
+                      state.errorMessage != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(state.errorMessage!),
+                        backgroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTokens.spaceMd,
+                      AppTokens.spaceMd,
+                      AppTokens.spaceMd,
+                      AppTokens.spaceXl,
                     ),
-                  )
-                  .toList(),
-              onChanged: (value) {
-                if (value != null) setState(() => _selectedService = value);
-              },
-            ),
-            const SizedBox(height: 18),
-            _StarRatingRow(
-              label: 'Kepuasan Keseluruhan',
-              value: _ratingOverall,
-              onChanged: (v) => setState(() => _ratingOverall = v),
-            ),
-            const Divider(height: 20),
-            _StarRatingRow(
-              label: 'Kualitas & Akurasi Data',
-              value: _ratingDataQuality,
-              onChanged: (v) => setState(() => _ratingDataQuality = v),
-            ),
-            const Divider(height: 20),
-            _StarRatingRow(
-              label: 'Kecepatan Layanan',
-              value: _ratingServiceSpeed,
-              onChanged: (v) => setState(() => _ratingServiceSpeed = v),
-            ),
-            const Divider(height: 20),
-            _StarRatingRow(
-              label: 'Kemudahan Akses Aplikasi',
-              value: _ratingEaseOfAccess,
-              onChanged: (v) => setState(() => _ratingEaseOfAccess = v),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nama (Opsional)',
-                prefixIcon: Icon(Icons.person_outline_rounded),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email (Opsional)',
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _feedbackCtrl,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Saran / Masukan (Opsional)',
-                alignLabelWithHint: true,
-              ),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: isSubmitting ? null : _onSubmit,
-                icon: isSubmitting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.thumb_up_alt_outlined),
-                label: Text(
-                  isSubmitting ? 'Mengirim...' : 'Kirim Penilaian',
-                ),
+                    children: [
+                      _SummaryBanner(summary: state.summary),
+                      const SizedBox(height: AppTokens.spaceMd),
+                      if (state.submitStatus == SurveySubmitStatus.submitted)
+                        _ThankYouCard(onFillAgain: _resetForm)
+                      else
+                        _buildSurveyForm(context, state),
+                    ],
+                  );
+                },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSurveyForm(BuildContext context, SurveyState state) {
+    final isSubmitting = state.submitStatus == SurveySubmitStatus.submitting;
+    final textColor = AppTokens.onSurface(context);
+
+    return SolidCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Bantu Kami Meningkatkan Layanan',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Ketuk jumlah bintang dari 1 (Sangat Kurang) sampai 5 (Sangat Puas).',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppTokens.onSurfaceMuted(context),
+                ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          Text(
+            'Layanan yang Digunakan',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: _selectedService,
+            dropdownColor: AppTokens.solidSurface(context),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.layers_outlined),
+            ),
+            items: _serviceOptions
+                .map(
+                  (service) => DropdownMenuItem(
+                    value: service,
+                    child: Text(
+                      service,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) {
+              if (value != null) setState(() => _selectedService = value);
+            },
+          ),
+          const SizedBox(height: AppTokens.spaceLg),
+          _StarRatingRow(
+            label: 'Kepuasan Keseluruhan',
+            value: _ratingOverall,
+            onChanged: (v) => setState(() => _ratingOverall = v),
+          ),
+          const Divider(height: 28),
+          _StarRatingRow(
+            label: 'Kualitas & Akurasi Data',
+            value: _ratingDataQuality,
+            onChanged: (v) => setState(() => _ratingDataQuality = v),
+          ),
+          const Divider(height: 28),
+          _StarRatingRow(
+            label: 'Kecepatan Layanan',
+            value: _ratingServiceSpeed,
+            onChanged: (v) => setState(() => _ratingServiceSpeed = v),
+          ),
+          const Divider(height: 28),
+          _StarRatingRow(
+            label: 'Kemudahan Akses Aplikasi',
+            value: _ratingEaseOfAccess,
+            onChanged: (v) => setState(() => _ratingEaseOfAccess = v),
+          ),
+          const SizedBox(height: AppTokens.spaceLg),
+          AppTextField(
+            controller: _nameCtrl,
+            label: 'Nama Anda (Opsional)',
+            hintText: 'Boleh dikosongkan',
+            prefixIcon: Icons.person_outline_rounded,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          AppTextField(
+            controller: _emailCtrl,
+            label: 'Alamat Email (Opsional)',
+            hintText: 'Contoh: nama@email.com',
+            prefixIcon: Icons.email_outlined,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          AppTextField(
+            controller: _feedbackCtrl,
+            label: 'Saran atau Masukan (Opsional)',
+            hintText: 'Tuliskan saran untuk pelayanan yang lebih baik',
+            maxLines: 3,
+          ),
+          const SizedBox(height: AppTokens.spaceLg),
+          AppButton(
+            label: isSubmitting ? 'Sedang Mengirim...' : 'Kirim Penilaian',
+            icon: Icons.thumb_up_alt_outlined,
+            variant: AppButtonVariant.cta,
+            fullWidth: true,
+            isLoading: isSubmitting,
+            onPressed: _onSubmit,
+          ),
+        ],
       ),
     );
   }
@@ -223,25 +266,27 @@ class _SummaryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = summary?.totalResponses ?? 0;
     final avg = summary?.avgOverall ?? 0;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.primaryBlue, Color(0xFF1565C0)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
+
+    return GlassCard(
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      borderColor: Colors.white.withValues(alpha: 0.36),
+      gradient: const LinearGradient(
+        colors: [AppTokens.bpsBlue, AppTokens.bpsBlueDark],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
       ),
+      padding: const EdgeInsets.all(20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white.withValues(alpha: 0.20),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.star_rounded,
@@ -257,26 +302,28 @@ class _SummaryBanner extends StatelessWidget {
                     const Text(
                       'Indeks Kepuasan Pengguna',
                       style: TextStyle(
-                        color: Color(0xFFE3F2FD),
-                        fontSize: 12,
+                        color: Color(0xFFF0F9FF),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      total > 0
+                          ? '${avg.toStringAsFixed(2)} / 5.00'
+                          : 'Belum ada penilaian',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      total > 0
-                          ? '${avg.toStringAsFixed(2)} / 5.00'
-                          : 'Belum ada data',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
                       'Total responden: $total orang',
                       style: const TextStyle(
-                        color: Color(0xFFBBDEFB),
-                        fontSize: 12,
+                        color: Color(0xFFE0F2FE),
+                        fontSize: 16,
                       ),
                     ),
                   ],
@@ -285,19 +332,19 @@ class _SummaryBanner extends StatelessWidget {
             ],
           ),
           if (total > 0 && summary != null) ...[
+            const SizedBox(height: 16),
+            Divider(color: Colors.white.withValues(alpha: 0.25), height: 1),
             const SizedBox(height: 14),
-            Divider(color: Colors.white.withValues(alpha: 0.2), height: 1),
-            const SizedBox(height: 12),
             _AspectScoreBar(
               label: 'Kualitas & Akurasi Data',
               score: summary!.avgDataQuality,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             _AspectScoreBar(
               label: 'Kecepatan Layanan',
               score: summary!.avgServiceSpeed,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             _AspectScoreBar(
               label: 'Kemudahan Akses',
               score: summary!.avgEaseOfAccess,
@@ -324,35 +371,36 @@ class _AspectScoreBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 2,
+          alignment: WrapAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Color(0xFFE3F2FD),
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                ),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFFF0F9FF),
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
               ),
             ),
             Text(
-              score.toStringAsFixed(2),
+              '${score.toStringAsFixed(2)} / 5',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           child: LinearProgressIndicator(
             value: normalized,
-            minHeight: 6,
-            backgroundColor: Colors.white.withValues(alpha: 0.22),
+            minHeight: 8,
+            backgroundColor: Colors.white.withValues(alpha: 0.24),
             valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFD54F)),
           ),
         ),
@@ -372,46 +420,125 @@ class _StarRatingRow extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
 
+  String _wordForRating(int rating) {
+    switch (rating) {
+      case 1:
+        return 'Sangat Kurang';
+      case 2:
+        return 'Kurang';
+      case 3:
+        return 'Cukup';
+      case 4:
+        return 'Puas';
+      default:
+        return 'Sangat Puas';
+    }
+  }
+
+  AppStatusTone _toneForRating(int rating) {
+    if (rating >= 4) return AppStatusTone.positive;
+    if (rating == 3) return AppStatusTone.info;
+    return AppStatusTone.warning;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = isDark
+        ? const Color(0xFF3A2814)
+        : AppTokens.bpsOrange.withValues(alpha: 0.16);
+    final activeBorder = isDark
+        ? AppTokens.darkOrangeAccent
+        : AppTokens.bpsOrangeDark;
+    final activeIcon = isDark
+        ? AppTokens.darkOrangeAccent
+        : AppTokens.bpsOrangeDark;
+    final inactiveBg = AppTokens.solidSurface(context);
+    final inactiveBorder = AppTokens.borderColor(context);
+    final inactiveFg = AppTokens.onSurfaceMuted(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppTokens.onSurface(context),
               ),
             ),
-            Text(
-              '$value/5',
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryBlue,
-              ),
+            AppStatusBadge(
+              label: '$value/5 • ${_wordForRating(value)}',
+              icon: Icons.star_rounded,
+              tone: _toneForRating(value),
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        Row(
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: List.generate(5, (idx) {
             final star = idx + 1;
             final active = star <= value;
-            return IconButton(
-              onPressed: () => onChanged(star),
-              visualDensity: VisualDensity.compact,
-              tooltip: '$star bintang',
-              icon: Icon(
-                active ? Icons.star_rounded : Icons.star_border_rounded,
-                color: active
-                    ? AppTheme.accentOrange
-                    : Colors.blueGrey.shade300,
-                size: 30,
+            return Semantics(
+              button: true,
+              selected: star == value,
+              label: 'Nilai $star bintang: ${_wordForRating(star)}',
+              child: Material(
+                color: active ? activeBg : inactiveBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                  side: BorderSide(
+                    color: active ? activeBorder : inactiveBorder,
+                    width: active ? 1.6 : 1.2,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onChanged(star),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 50,
+                      minHeight: 50,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            active
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
+                            color: active ? activeIcon : inactiveFg,
+                            size: 26,
+                          ),
+                          Text(
+                            '$star',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: active
+                                  ? activeIcon
+                                  : AppTokens.onSurface(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             );
           }),
@@ -428,36 +555,41 @@ class _ThankYouCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const Icon(
+    return SolidCard(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Icon(
               Icons.volunteer_activism_rounded,
-              color: AppTheme.accentGreen,
-              size: 56,
+              color: AppTokens.successText(context),
+              size: 60,
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Terima Kasih atas Penilaian Anda!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Masukan Anda sangat membantu peningkatan kualitas pelayanan statistik di BPS Kabupaten Banyuasin.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Colors.blueGrey.shade700),
-            ),
-            const SizedBox(height: 18),
-            OutlinedButton.icon(
-              onPressed: onFillAgain,
-              icon: const Icon(Icons.rate_review_outlined),
-              label: const Text('Isi Survei Lagi'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          Text(
+            'Terima Kasih atas Penilaian Anda!',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Masukan Anda sangat membantu peningkatan kualitas pelayanan statistik di BPS Kabupaten Banyuasin.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppTokens.onSurfaceMuted(context),
+                ),
+          ),
+          const SizedBox(height: AppTokens.spaceLg),
+          AppButton(
+            label: 'Isi Survei Lagi',
+            icon: Icons.rate_review_outlined,
+            variant: AppButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: onFillAgain,
+          ),
+        ],
       ),
     );
   }
