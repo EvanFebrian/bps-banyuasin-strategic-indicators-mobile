@@ -59,11 +59,7 @@ class AboutPage extends StatelessWidget {
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.analytics_rounded,
-                          color: Colors.white,
-                          size: 44,
-                        ),
+                        BpsLogoBadge(size: 52),
                         SizedBox(width: 14),
                         Expanded(
                           child: Column(

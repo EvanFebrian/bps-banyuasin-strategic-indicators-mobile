@@ -81,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Berita Statistik'), findsOneWidget);
-    expect(find.text('Muat Ulang'), findsOneWidget);
+    expect(find.byTooltip('Muat Ulang'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     final listScrollable = find.descendant(
@@ -140,7 +140,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kembali'), findsOneWidget);
+    expect(find.byTooltip('Kembali'), findsOneWidget);
     expect(find.text('Baca Berita'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

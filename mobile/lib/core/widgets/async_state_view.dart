@@ -12,7 +12,7 @@ class LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTokens.spaceLg),
         child: SolidCard(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),

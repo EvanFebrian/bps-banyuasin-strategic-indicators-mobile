@@ -114,6 +114,10 @@ class _ServiceRequestPageState extends State<ServiceRequestPage> {
           children: [
             const AppPageHeader(
               leadingIcon: Icons.support_agent_rounded,
+              leadingGradient: [
+                AppTokens.bpsBlue,
+                AppTokens.bpsGreenDark,
+              ],
               title: 'Layanan Data',
               subtitle: 'Pengajuan audiensi, permohonan data, dan cek tiket',
             ),
@@ -134,9 +138,9 @@ class _ServiceRequestPageState extends State<ServiceRequestPage> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(
                       AppTokens.spaceMd,
+                      AppTokens.spaceSm,
                       AppTokens.spaceMd,
-                      AppTokens.spaceMd,
-                      AppTokens.spaceXl,
+                      120,
                     ),
                     children: [
                       _buildInfoCard(context),

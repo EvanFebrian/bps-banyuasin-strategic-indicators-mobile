@@ -184,21 +184,19 @@ class TableDetailPage extends StatelessWidget {
                   actions: table == null
                       ? const []
                       : [
-                          AppLabeledActionButton(
+                          AppCompactIconButton(
                             icon: Icons.copy_all_rounded,
-                            label: 'Salin Data',
-                            tooltip: 'Salin tabel atau ringkasan',
-                            onPressed: () => _showCopySheet(context, table),
+                            iconColor: AppTokens.primaryText(context),
+                            tooltip: 'Salin Data',
+                            onTap: () => _showCopySheet(context, table),
                           ),
-                          AppLabeledActionButton(
+                          AppCompactIconButton(
                             icon: state.isBookmarked
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_border_rounded,
-                            label: state.isBookmarked ? 'Tersimpan' : 'Simpan',
-                            tooltip: state.isBookmarked
-                                ? 'Hapus dari tabel tersimpan'
-                                : 'Simpan tabel ini',
-                            onPressed: () => context
+                            iconColor: AppTokens.warningText(context),
+                            tooltip: state.isBookmarked ? 'Tersimpan' : 'Simpan',
+                            onTap: () => context
                                 .read<TableDetailCubit>()
                                 .toggleBookmark(),
                           ),
@@ -767,8 +765,8 @@ class _ChartView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final chartColor = AppTokens.primaryText(context);
     final gridColor = isDark
-        ? AppTokens.darkBorder
-        : AppTokens.lightBorder;
+        ? Colors.white.withValues(alpha: 0.08)
+        : AppTokens.textPrimary.withValues(alpha: 0.07);
     final axisTextColor = AppTokens.onSurfaceMuted(context);
 
     final values = chart.points.map((p) => p.value).toList();
@@ -786,8 +784,8 @@ class _ChartView extends StatelessWidget {
         Text(
           chart.yLabel.isNotEmpty ? chart.yLabel : 'Visualisasi Grafik',
           style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            fontSize: 17,
             color: AppTokens.onSurface(context),
           ),
         ),
@@ -801,15 +799,14 @@ class _ChartView extends StatelessWidget {
                     maxY: chartMaxY,
                     gridData: FlGridData(
                       show: true,
-                      getDrawingHorizontalLine: (_) =>
-                          FlLine(color: gridColor, strokeWidth: 1),
-                      getDrawingVerticalLine: (_) =>
-                          FlLine(color: gridColor, strokeWidth: 1),
+                      drawVerticalLine: false,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: gridColor,
+                        strokeWidth: 1,
+                        dashArray: [5, 5],
+                      ),
                     ),
-                    borderData: FlBorderData(
-                      show: true,
-                      border: Border.all(color: gridColor),
-                    ),
+                    borderData: FlBorderData(show: false),
                     titlesData: _buildTitles(chart.points, axisTextColor),
                     lineBarsData: [
                       LineChartBarData(
@@ -818,12 +815,32 @@ class _ChartView extends StatelessWidget {
                           (i) => FlSpot(i.toDouble(), chart.points[i].value),
                         ),
                         isCurved: true,
-                        color: chartColor,
-                        barWidth: 3.5,
-                        dotData: const FlDotData(show: true),
+                        curveSmoothness: 0.35,
+                        gradient: const LinearGradient(
+                          colors: [AppTokens.bpsBlue, AppTokens.bpsGreen],
+                        ),
+                        barWidth: 4,
+                        isStrokeCapRound: true,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (spot, percent, barData, index) =>
+                              FlDotCirclePainter(
+                            radius: 4.5,
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                            strokeColor: chartColor,
+                          ),
+                        ),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: chartColor.withValues(alpha: 0.16),
+                          gradient: LinearGradient(
+                            colors: [
+                              AppTokens.bpsBlue.withValues(alpha: 0.22),
+                              AppTokens.bpsGreen.withValues(alpha: 0.01),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
                         ),
                       ),
                     ],
@@ -835,15 +852,14 @@ class _ChartView extends StatelessWidget {
                     maxY: maxVal * 1.2,
                     gridData: FlGridData(
                       show: true,
-                      getDrawingHorizontalLine: (_) =>
-                          FlLine(color: gridColor, strokeWidth: 1),
-                      getDrawingVerticalLine: (_) =>
-                          FlLine(color: gridColor, strokeWidth: 1),
+                      drawVerticalLine: false,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: gridColor,
+                        strokeWidth: 1,
+                        dashArray: [5, 5],
+                      ),
                     ),
-                    borderData: FlBorderData(
-                      show: true,
-                      border: Border.all(color: gridColor),
-                    ),
+                    borderData: FlBorderData(show: false),
                     titlesData: _buildTitles(chart.points, axisTextColor),
                     barGroups: List.generate(
                       chart.points.length,
@@ -852,11 +868,16 @@ class _ChartView extends StatelessWidget {
                         barRods: [
                           BarChartRodData(
                             toY: chart.points[i].value,
-                            color: chartColor,
-                            width: 20,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(8),
+                            gradient: const LinearGradient(
+                              colors: [
+                                AppTokens.bpsBlue,
+                                AppTokens.bpsBlueDark,
+                              ],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
                             ),
+                            width: 22,
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ],
                       ),

@@ -10,7 +10,7 @@ class AppTokens {
   static const Color bpsOrange = Color(0xFFEB891B);
   static const Color textPrimary = Color(0xFF102A43);
   static const Color textSecondary = Color(0xFF334E68);
-  static const Color background = Color(0xFFF5F9FC);
+  static const Color background = Color(0xFFE6EEF6);
 
   // Varian gelap berkontras tinggi (>= 4.5:1 untuk teks kecil & tombol berteks putih)
   static const Color bpsBlueDark = Color(0xFF005A96);
@@ -19,7 +19,7 @@ class AppTokens {
   static const Color errorDark = Color(0xFFB42318);
 
   // Token Mode Gelap
-  static const Color darkBackground = Color(0xFF0B1929);
+  static const Color darkBackground = Color(0xFF07121E);
   static const Color darkSurface = Color(0xFF152536);
   static const Color darkSurfaceElevated = Color(0xFF1D3248);
   static const Color darkBorder = Color(0xFF2D4660);
@@ -30,17 +30,17 @@ class AppTokens {
   static const Color darkOrangeAccent = Color(0xFFFFB454);
   static const Color darkErrorAccent = Color(0xFFFF8A80);
 
-  // Gradasi latar lembut biru ke hijau
+  // Gradasi latar sejuk berkontras lembut agar kartu konten putih lebih menonjol
   static const List<Color> lightBackdropColors = [
-    Color(0xFFDDF1FC),
-    Color(0xFFF5F9FC),
-    Color(0xFFE7F6DD),
+    Color(0xFFD9E9F7),
+    Color(0xFFE8EFF6),
+    Color(0xFFDCEEE2),
   ];
 
   static const List<Color> darkBackdropColors = [
-    Color(0xFF0A1D30),
-    Color(0xFF0F202D),
-    Color(0xFF0F281E),
+    Color(0xFF06101B),
+    Color(0xFF091420),
+    Color(0xFF071613),
   ];
 
   // Garis tepi, sudut membulat, jarak, target sentuh, efek kaca
@@ -49,7 +49,7 @@ class AppTokens {
   static const Color darkGlassBorder = Color(0x408FD3FF);
 
   static const double radiusSm = 14.0;
-  static const double radiusMd = 20.0;
+  static const double radiusMd = 22.0;
   static const double radiusLg = 26.0;
   static const double radiusPill = 999.0;
 
@@ -60,7 +60,7 @@ class AppTokens {
   static const double spaceXl = 28.0;
 
   static const double minTouchTarget = 48.0;
-  static const double glassBlurSigma = 14.0;
+  static const double glassBlurSigma = 18.0;
 
   // Durasi animasi singkat & mendukung pengaturan "kurangi gerakan"
   static const Duration animFast = Duration(milliseconds: 160);

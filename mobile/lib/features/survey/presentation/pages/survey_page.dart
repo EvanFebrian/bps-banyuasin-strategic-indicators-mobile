@@ -95,6 +95,10 @@ class _SurveyPageState extends State<SurveyPage> {
           children: [
             const AppPageHeader(
               leadingIcon: Icons.star_rounded,
+              leadingGradient: [
+                AppTokens.bpsBlue,
+                AppTokens.bpsBlueDark,
+              ],
               title: 'Survei Kepuasan',
               subtitle: 'Bantu kami meningkatkan kualitas layanan BPS',
             ),
@@ -115,9 +119,9 @@ class _SurveyPageState extends State<SurveyPage> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(
                       AppTokens.spaceMd,
+                      AppTokens.spaceSm,
                       AppTokens.spaceMd,
-                      AppTokens.spaceMd,
-                      AppTokens.spaceXl,
+                      120,
                     ),
                     children: [
                       _SummaryBanner(summary: state.summary),
@@ -266,90 +270,163 @@ class _SummaryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = summary?.totalResponses ?? 0;
     final avg = summary?.avgOverall ?? 0;
+    final percent = ((avg / 5) * 100).round().clamp(0, 100);
 
     return GlassCard(
-      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-      borderColor: Colors.white.withValues(alpha: 0.36),
+      borderRadius: BorderRadius.circular(28),
+      borderColor: Colors.white.withValues(alpha: 0.32),
       gradient: const LinearGradient(
-        colors: [AppTokens.bpsBlue, AppTokens.bpsBlueDark],
+        colors: [
+          Color(0xFF0093DD),
+          Color(0xFF006FB3),
+          Color(0xFF00528A),
+        ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
+        stops: [0.0, 0.56, 1.0],
       ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      shadows: [
+        BoxShadow(
+          color: const Color(0xFF006FB3).withValues(alpha: 0.28),
+          blurRadius: 28,
+          spreadRadius: -4,
+          offset: const Offset(0, 14),
+        ),
+      ],
+      child: Stack(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
+          Positioned(
+            bottom: -70,
+            right: -30,
+            child: IgnorePointer(
+              child: Container(
+                width: 210,
+                height: 210,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.20),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.star_rounded,
-                  color: Color(0xFFFFD54F),
-                  size: 32,
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      AppTokens.bpsGreen.withValues(alpha: 0.28),
+                      AppTokens.bpsGreen.withValues(alpha: 0.0),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Indeks Kepuasan Pengguna',
-                      style: TextStyle(
-                        color: Color(0xFFF0F9FF),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'INDEKS KEPUASAN',
+                            style: TextStyle(
+                              color: Color(0xFFDCF1FE),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            total > 0
+                                ? '${avg.toStringAsFixed(2)} / 5.00'
+                                : 'Belum ada penilaian',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Total responden: $total orang',
+                            style: const TextStyle(
+                              color: Color(0xFFE0F2FE),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      total > 0
-                          ? '${avg.toStringAsFixed(2)} / 5.00'
-                          : 'Belum ada penilaian',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.w800,
+                    if (total > 0) ...[
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 72,
+                        height: 72,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          alignment: Alignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              value: (avg / 5).clamp(0.0, 1.0),
+                              strokeWidth: 7,
+                              strokeCap: StrokeCap.round,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.22),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Color(0xFF8BE052),
+                              ),
+                            ),
+                            Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    '$percent%',
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Total responden: $total orang',
-                      style: const TextStyle(
-                        color: Color(0xFFE0F2FE),
-                        fontSize: 16,
-                      ),
-                    ),
+                    ],
                   ],
                 ),
-              ),
-            ],
+                if (total > 0 && summary != null) ...[
+                  const SizedBox(height: 16),
+                  Divider(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    height: 1,
+                  ),
+                  const SizedBox(height: 14),
+                  _AspectScoreBar(
+                    label: 'Kualitas & Akurasi Data',
+                    score: summary!.avgDataQuality,
+                    color: const Color(0xFF93C5FD),
+                  ),
+                  const SizedBox(height: 10),
+                  _AspectScoreBar(
+                    label: 'Kecepatan Layanan',
+                    score: summary!.avgServiceSpeed,
+                    color: const Color(0xFFFCD34D),
+                  ),
+                  const SizedBox(height: 10),
+                  _AspectScoreBar(
+                    label: 'Kemudahan Akses',
+                    score: summary!.avgEaseOfAccess,
+                    color: const Color(0xFF8BE052),
+                  ),
+                ],
+              ],
+            ),
           ),
-          if (total > 0 && summary != null) ...[
-            const SizedBox(height: 16),
-            Divider(color: Colors.white.withValues(alpha: 0.25), height: 1),
-            const SizedBox(height: 14),
-            _AspectScoreBar(
-              label: 'Kualitas & Akurasi Data',
-              score: summary!.avgDataQuality,
-            ),
-            const SizedBox(height: 10),
-            _AspectScoreBar(
-              label: 'Kecepatan Layanan',
-              score: summary!.avgServiceSpeed,
-            ),
-            const SizedBox(height: 10),
-            _AspectScoreBar(
-              label: 'Kemudahan Akses',
-              score: summary!.avgEaseOfAccess,
-            ),
-          ],
         ],
       ),
     );
@@ -360,10 +437,12 @@ class _AspectScoreBar extends StatelessWidget {
   const _AspectScoreBar({
     required this.label,
     required this.score,
+    required this.color,
   });
 
   final String label;
   final double score;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -379,8 +458,8 @@ class _AspectScoreBar extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                color: Color(0xFFF0F9FF),
-                fontSize: 16,
+                color: Color(0xFFE0F2FE),
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -388,7 +467,7 @@ class _AspectScoreBar extends StatelessWidget {
               '${score.toStringAsFixed(2)} / 5',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -400,8 +479,8 @@ class _AspectScoreBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: normalized,
             minHeight: 8,
-            backgroundColor: Colors.white.withValues(alpha: 0.24),
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFD54F)),
+            backgroundColor: Colors.white.withValues(alpha: 0.22),
+            valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),
       ],

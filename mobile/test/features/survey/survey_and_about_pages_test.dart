@@ -155,7 +155,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kembali'), findsOneWidget);
+    expect(find.byTooltip('Kembali'), findsOneWidget);
     expect(find.text('Tentang Aplikasi'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

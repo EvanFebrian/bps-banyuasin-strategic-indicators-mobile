@@ -36,14 +36,18 @@ class _PublicationsPageState extends State<PublicationsPage> {
           children: [
             AppPageHeader(
               leadingIcon: Icons.menu_book_rounded,
+              leadingGradient: const [
+                AppTokens.bpsGreen,
+                AppTokens.bpsGreenDark,
+              ],
               title: 'Publikasi Statistik',
               subtitle: 'Buku dan laporan statistik resmi BPS Banyuasin',
               actions: [
-                AppLabeledActionButton(
+                AppCompactIconButton(
                   icon: Icons.refresh_rounded,
-                  label: 'Muat Ulang',
-                  tooltip: 'Perbarui daftar publikasi',
-                  onPressed: () =>
+                  iconColor: AppTokens.warningText(context),
+                  tooltip: 'Muat Ulang',
+                  onTap: () =>
                       context.read<PublicationsCubit>().loadPublications(),
                 ),
               ],
@@ -77,9 +81,9 @@ class _PublicationsPageState extends State<PublicationsPage> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(
                         AppTokens.spaceMd,
+                        AppTokens.spaceSm,
                         AppTokens.spaceMd,
-                        AppTokens.spaceMd,
-                        AppTokens.spaceXl,
+                        120,
                       ),
                       children: [
                         if (state.fromCache) const OfflineBanner(),
@@ -179,70 +183,90 @@ class _YearFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = AppTokens.bpsBlueDark;
     final inactiveBg = AppTokens.solidSurface(context);
     final inactiveFg = AppTokens.onSurface(context);
-    final border = isDark ? AppTokens.darkBorder : AppTokens.lightBorder;
+    final border = isDark
+        ? AppTokens.darkBorder
+        : AppTokens.bpsBlueDark.withValues(alpha: 0.08);
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: years.map((year) {
-        final selected = selectedYear == year;
-        return Semantics(
-          button: true,
-          selected: selected,
-          label: 'Filter tahun $year',
-          child: Material(
-            color: selected ? activeBg : inactiveBg,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              side: BorderSide(
-                color: selected ? activeBg : border,
-                width: 1.3,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => onSelected(year),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppTokens.minTouchTarget,
-                ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: List.generate(years.length, (idx) {
+          final year = years[idx];
+          final selected = selectedYear == year;
+          return Padding(
+            padding: EdgeInsets.only(right: idx == years.length - 1 ? 0 : 8),
+            child: Semantics(
+              button: true,
+              selected: selected,
+              label: 'Filter tahun $year',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onSelected(year),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        selected
-                            ? Icons.check_circle_rounded
-                            : Icons.calendar_today_rounded,
-                        size: 18,
-                        color: selected ? Colors.white : inactiveFg,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          year,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: selected ? Colors.white : inactiveFg,
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: selected
+                          ? const LinearGradient(
+                              colors: [
+                                AppTokens.bpsBlue,
+                                AppTokens.bpsBlueDark,
+                              ],
+                            )
+                          : null,
+                      color: selected ? null : inactiveBg,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      border: selected ? null : Border.all(color: border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (selected
+                                  ? AppTokens.bpsBlue
+                                  : AppTokens.bpsBlueDark)
+                              .withValues(
+                            alpha: selected ? 0.26 : (isDark ? 0.20 : 0.05),
                           ),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
                         ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            selected
+                                ? Icons.check_circle_rounded
+                                : Icons.calendar_today_rounded,
+                            size: 16,
+                            color: selected ? Colors.white : AppTokens.bpsBlue,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            year,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: selected ? Colors.white : inactiveFg,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }),
+      ),
     );
   }
 }
@@ -263,7 +287,7 @@ class _PublicationCard extends StatelessWidget {
 
     return SolidCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -271,7 +295,7 @@ class _PublicationCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _CoverThumbnail(coverUrl: publication.coverUrl),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,17 +303,17 @@ class _PublicationCard extends StatelessWidget {
                     Text(
                       publication.title,
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: AppTokens.onSurface(context),
-                        height: 1.35,
+                        height: 1.32,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 5),
                     Text(
                       'No. Katalog: ${publication.catalogNo}',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         color: muted,
                         height: 1.35,
                       ),
@@ -299,10 +323,10 @@ class _PublicationCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               AppStatusBadge(
@@ -313,13 +337,13 @@ class _PublicationCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.calendar_today_rounded, size: 16, color: muted),
-                  const SizedBox(width: 6),
+                  Icon(Icons.calendar_today_rounded, size: 14, color: muted),
+                  const SizedBox(width: 5),
                   Flexible(
                     child: Text(
                       publication.releaseDate,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: muted,
                       ),
@@ -329,7 +353,7 @@ class _PublicationCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -337,14 +361,14 @@ class _PublicationCard extends StatelessWidget {
                 child: Text(
                   'Lihat Detail & Unduh',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: accent,
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Icon(Icons.arrow_forward_rounded, size: 20, color: accent),
+              const SizedBox(width: 4),
+              Icon(Icons.arrow_forward_rounded, size: 18, color: accent),
             ],
           ),
         ],

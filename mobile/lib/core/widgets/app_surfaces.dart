@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../theme/display_preference_cubit.dart';
 
-/// Latar belakang gradasi lembut biru ke hijau sesuai identitas BPS.
+/// Latar belakang pearl off-white super bersih dengan kabut gradasi pastel
+/// sangat halus (biru, mint hijau, dan sentuhan tipis oranye BPS).
 /// Otomatis beralih ke latar solid jika mode hemat performa aktif.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child});
@@ -24,25 +25,90 @@ class AppBackdrop extends StatelessWidget {
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? AppTokens.darkBackdropColors
-              : AppTokens.lightBackdropColors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          stops: const [0.0, 0.52, 1.0],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: isDark
+                  ? AppTokens.darkBackdropColors
+                  : AppTokens.lightBackdropColors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: const [0.0, 0.52, 1.0],
+            ),
+          ),
         ),
-      ),
-      child: child,
+        IgnorePointer(
+          child: Stack(
+            children: [
+              Positioned(
+                top: -140,
+                left: -100,
+                child: _SoftMist(
+                  size: 420,
+                  color: AppTokens.bpsBlue.withValues(
+                    alpha: isDark ? 0.24 : 0.20,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 160,
+                right: -120,
+                child: _SoftMist(
+                  size: 380,
+                  color: AppTokens.bpsOrange.withValues(
+                    alpha: isDark ? 0.13 : 0.11,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -140,
+                left: -90,
+                child: _SoftMist(
+                  size: 420,
+                  color: AppTokens.bpsGreen.withValues(
+                    alpha: isDark ? 0.20 : 0.17,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
 
-/// Kartu bergaya "liquid glass" (blur, transparansi, garis tepi terang, bayangan lembut).
-/// Gunakan hanya untuk navigasi bawah, header, tombol mengambang, dan kartu sorotan.
-/// Otomatis jatuh ke tampilan solid ketika [VisualStyleScope.useSolidOf] atau [forceSolid] bernilai true.
+class _SoftMist extends StatelessWidget {
+  const _SoftMist({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            color,
+            color.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 1.0],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu kaca susu lembut (milk-white frosted glass) dengan tepi putih bersih
+/// dan bayangan ultra-halus. Otomatis jatuh ke tampilan solid jika mode hemat performa aktif.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -79,19 +145,36 @@ class GlassCard extends StatelessWidget {
         borderRadius ?? BorderRadius.circular(AppTokens.radiusLg);
 
     final effectiveBorder = borderColor ??
-        (isDark ? AppTokens.darkGlassBorder : AppTokens.lightGlassBorder);
+        (isDark
+            ? Colors.white.withValues(alpha: useSolid ? 0.10 : 0.14)
+            : Colors.white.withValues(alpha: useSolid ? 0.95 : 0.92));
 
     final effectiveTint = tintColor ??
         (isDark
-            ? AppTokens.darkSurface.withValues(alpha: useSolid ? 1.0 : 0.76)
-            : Colors.white.withValues(alpha: useSolid ? 1.0 : 0.76));
+            ? AppTokens.darkSurface.withValues(alpha: useSolid ? 1.0 : 0.80)
+            : Colors.white.withValues(alpha: useSolid ? 1.0 : 0.78));
+
+    final Gradient? effectiveGradient = gradient ??
+        (useSolid
+            ? null
+            : LinearGradient(
+                colors: [
+                  (isDark ? Colors.white : Colors.white).withValues(
+                    alpha: isDark ? 0.06 : 0.88,
+                  ),
+                  effectiveTint,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ));
 
     final effectiveShadows = shadows ??
         [
           BoxShadow(
-            color: (isDark ? Colors.black : AppTokens.bpsBlueDark)
-                .withValues(alpha: isDark ? 0.28 : 0.08),
-            blurRadius: 18,
+            color: (isDark ? Colors.black : AppTokens.textPrimary)
+                .withValues(alpha: isDark ? 0.28 : 0.05),
+            blurRadius: 22,
+            spreadRadius: -3,
             offset: const Offset(0, 8),
           ),
         ];
@@ -113,12 +196,12 @@ class GlassCard extends StatelessWidget {
 
     final box = Container(
       decoration: BoxDecoration(
-        color: gradient == null ? effectiveTint : null,
-        gradient: gradient,
+        color: effectiveGradient == null ? effectiveTint : null,
+        gradient: effectiveGradient,
         borderRadius: effectiveRadius,
         border: Border.all(
           color: effectiveBorder,
-          width: useSolid ? 1.2 : 1.3,
+          width: 1.2,
         ),
       ),
       child: content,
@@ -154,7 +237,7 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// Kartu berlatar solid untuk teks panjang, formulir, tabel, dan angka statistik.
+/// Kartu solid putih bersih dengan bayangan super lembut tanpa garis tepi tebal.
 class SolidCard extends StatelessWidget {
   const SolidCard({
     super.key,
@@ -181,7 +264,10 @@ class SolidCard extends StatelessWidget {
     final effectiveRadius =
         borderRadius ?? BorderRadius.circular(AppTokens.radiusMd);
     final effectiveBg = backgroundColor ?? AppTokens.solidSurface(context);
-    final effectiveBorder = borderColor ?? AppTokens.borderColor(context);
+    final effectiveBorder = borderColor ??
+        (isDark
+            ? Colors.white.withValues(alpha: 0.10)
+            : AppTokens.bpsBlueDark.withValues(alpha: 0.08));
 
     Widget content = Padding(padding: padding, child: child);
     if (onTap != null) {
@@ -197,10 +283,11 @@ class SolidCard extends StatelessWidget {
         borderRadius: effectiveRadius,
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : AppTokens.bpsBlueDark)
-                .withValues(alpha: isDark ? 0.22 : 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: (isDark ? Colors.black : AppTokens.textPrimary)
+                .withValues(alpha: isDark ? 0.28 : 0.075),
+            blurRadius: 18,
+            spreadRadius: -2,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -208,7 +295,7 @@ class SolidCard extends StatelessWidget {
         color: effectiveBg,
         shape: RoundedRectangleBorder(
           borderRadius: effectiveRadius,
-          side: BorderSide(color: effectiveBorder, width: 1.2),
+          side: BorderSide(color: effectiveBorder, width: 1.0),
         ),
         clipBehavior: Clip.antiAlias,
         child: content,

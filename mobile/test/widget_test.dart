@@ -133,23 +133,24 @@ void main() {
     await tester.pumpWidget(const SiBanyuasinApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Tampilan'), findsOneWidget);
-    expect(find.text('Info'), findsOneWidget);
-    expect(find.text('Muat Ulang'), findsOneWidget);
+    expect(find.byTooltip('Tampilan'), findsOneWidget);
+    expect(find.byTooltip('Info'), findsOneWidget);
+    expect(find.byTooltip('Muat Ulang'), findsOneWidget);
     expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('Berita'), findsOneWidget);
-    expect(find.text('Publikasi'), findsOneWidget);
-    expect(find.text('Layanan'), findsOneWidget);
+    expect(find.text('Berita'), findsWidgets);
+    expect(find.text('Publikasi'), findsWidgets);
+    expect(find.text('Layanan'), findsWidgets);
     expect(find.text('Survei'), findsOneWidget);
+    expect(find.text('Tabel'), findsOneWidget);
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Jumlah Penduduk'),
+      find.text('Jumlah Penduduk').first,
       200,
       scrollable: scrollable,
     );
-    expect(find.text('Jumlah Penduduk'), findsOneWidget);
-    expect(find.textContaining('Naik'), findsOneWidget);
+    expect(find.text('Jumlah Penduduk'), findsWidgets);
+    expect(find.textContaining('Naik'), findsWidgets);
   });
 
   testWidgets(
@@ -177,11 +178,11 @@ void main() {
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Jumlah Penduduk'),
+      find.text('Jumlah Penduduk').first,
       200,
       scrollable: scrollable,
     );
-    expect(find.text('Jumlah Penduduk'), findsOneWidget);
+    expect(find.text('Jumlah Penduduk'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
@@ -192,8 +193,8 @@ void main() {
     expect(find.text('Daftar Tabel Data'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    // Open appearance sheet and toggle solid mode fallback
-    await tester.tap(find.text('Tampilan'));
+    // Open appearance sheet from pinned header
+    await tester.tap(find.byTooltip('Tampilan'));
     await tester.pumpAndSettle();
     expect(find.text('Pengaturan Tampilan'), findsOneWidget);
     expect(find.text('Tampilan Solid (Hemat Performa)'), findsOneWidget);

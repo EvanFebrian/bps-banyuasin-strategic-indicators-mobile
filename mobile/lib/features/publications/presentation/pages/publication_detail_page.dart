@@ -118,43 +118,12 @@ class PublicationDetailPage extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(height: AppTokens.spaceMd),
-                        SolidCard(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _SectionHeading(
-                                icon: Icons.info_outline_rounded,
-                                label: 'Informasi Katalog',
-                                color: accent,
-                              ),
-                              const SizedBox(height: AppTokens.spaceSm),
-                              _MetaItem(
-                                label: 'Nomor Katalog',
-                                value: pub.catalogNo,
-                              ),
-                              const Divider(height: 22),
-                              _MetaItem(
-                                label: 'Nomor Publikasi',
-                                value: pub.publicationNo,
-                              ),
-                              const Divider(height: 22),
-                              _MetaItem(
-                                label: 'ISSN / ISBN',
-                                value: pub.issn,
-                              ),
-                              const Divider(height: 22),
-                              _MetaItem(
-                                label: 'Tanggal Rilis',
-                                value: pub.releaseDate,
-                              ),
-                              const Divider(height: 22),
-                              _MetaItem(
-                                label: 'Ukuran Berkas',
-                                value: pub.fileSize,
-                              ),
-                            ],
-                          ),
+                        _CatalogBentoGrid(
+                          catalogNo: pub.catalogNo,
+                          publicationNo: pub.publicationNo,
+                          issn: pub.issn,
+                          releaseDate: pub.releaseDate,
+                          fileSize: pub.fileSize,
                         ),
                         const SizedBox(height: AppTokens.spaceMd),
                         SolidCard(
@@ -268,36 +237,132 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
-class _MetaItem extends StatelessWidget {
-  const _MetaItem({required this.label, required this.value});
+class _CatalogBentoGrid extends StatelessWidget {
+  const _CatalogBentoGrid({
+    required this.catalogNo,
+    required this.publicationNo,
+    required this.issn,
+    required this.releaseDate,
+    required this.fileSize,
+  });
 
+  final String catalogNo;
+  final String publicationNo;
+  final String issn;
+  final String releaseDate;
+  final String fileSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaledBody = MediaQuery.textScalerOf(context).scale(16);
+    final tiles = [
+      _BentoInfoTile(
+        icon: Icons.tag_rounded,
+        iconColor: AppTokens.primaryText(context),
+        label: 'NO. KATALOG',
+        value: catalogNo,
+      ),
+      _BentoInfoTile(
+        icon: Icons.menu_book_rounded,
+        iconColor: AppTokens.successText(context),
+        label: 'NO. PUBLIKASI',
+        value: publicationNo,
+      ),
+      _BentoInfoTile(
+        icon: Icons.calendar_today_rounded,
+        iconColor: AppTokens.warningText(context),
+        label: 'TANGGAL RILIS',
+        value: releaseDate,
+      ),
+      _BentoInfoTile(
+        icon: Icons.picture_as_pdf_outlined,
+        iconColor: AppTokens.successText(context),
+        label: 'UKURAN PDF',
+        value: fileSize,
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final useTwoCols = constraints.maxWidth >= 300 && scaledBody <= 20;
+            final spacing = 10.0;
+            final tileWidth = useTwoCols
+                ? (constraints.maxWidth - spacing) / 2
+                : constraints.maxWidth;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: tiles
+                  .map((tile) => SizedBox(width: tileWidth, child: tile))
+                  .toList(),
+            );
+          },
+        ),
+        const SizedBox(height: 10),
+        _BentoInfoTile(
+          icon: Icons.qr_code_2_rounded,
+          iconColor: AppTokens.primaryText(context),
+          label: 'ISSN / ISBN',
+          value: issn,
+        ),
+      ],
+    );
+  }
+}
+
+class _BentoInfoTile extends StatelessWidget {
+  const _BentoInfoTile({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final Color iconColor;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: AppTokens.onSurfaceMuted(context),
+    return SolidCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 16, color: iconColor),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                    color: AppTokens.onSurfaceMuted(context),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppTokens.onSurface(context),
-            height: 1.35,
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppTokens.onSurface(context),
+              height: 1.3,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

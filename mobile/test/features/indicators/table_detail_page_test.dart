@@ -78,8 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.copy_all_rounded), findsOneWidget);
-    expect(find.text('Salin Data'), findsOneWidget);
-    expect(find.text('Simpan'), findsOneWidget);
+    expect(find.byTooltip('Salin Data'), findsOneWidget);
+    expect(find.byTooltip('Simpan'), findsOneWidget);
     expect(find.text('Tabel'), findsOneWidget);
     expect(find.text('Grafik & Interpretasi'), findsOneWidget);
     expect(find.text('Cara Baca'), findsNothing);
@@ -162,7 +162,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // Buka bottom sheet salin data & tutup kembali
-    await tester.tap(find.text('Salin Data'));
+    await tester.tap(find.byTooltip('Salin Data'));
     await tester.pumpAndSettle();
     expect(find.text('Salin Tabel (Format CSV)'), findsOneWidget);
     expect(find.text('Salin Ringkasan Data'), findsOneWidget);

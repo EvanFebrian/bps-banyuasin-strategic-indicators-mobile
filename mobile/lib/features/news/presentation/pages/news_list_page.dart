@@ -36,14 +36,18 @@ class _NewsListPageState extends State<NewsListPage> {
           children: [
             AppPageHeader(
               leadingIcon: Icons.article_rounded,
+              leadingGradient: const [
+                AppTokens.bpsOrange,
+                AppTokens.bpsOrangeDark,
+              ],
               title: 'Berita Statistik',
               subtitle: 'Kabar terbaru dan Berita Resmi Statistik BPS',
               actions: [
-                AppLabeledActionButton(
+                AppCompactIconButton(
                   icon: Icons.refresh_rounded,
-                  label: 'Muat Ulang',
-                  tooltip: 'Perbarui daftar berita',
-                  onPressed: () => context.read<NewsCubit>().loadNews(),
+                  iconColor: AppTokens.warningText(context),
+                  tooltip: 'Muat Ulang',
+                  onTap: () => context.read<NewsCubit>().loadNews(),
                 ),
               ],
             ),
@@ -74,9 +78,9 @@ class _NewsListPageState extends State<NewsListPage> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(
                         AppTokens.spaceMd,
+                        AppTokens.spaceSm,
                         AppTokens.spaceMd,
-                        AppTokens.spaceMd,
-                        AppTokens.spaceXl,
+                        120,
                       ),
                       children: [
                         if (state.fromCache) const OfflineBanner(),
@@ -163,75 +167,97 @@ class _NewsCategoryBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = AppTokens.bpsBlueDark;
     final inactiveBg = AppTokens.solidSurface(context);
     final inactiveFg = AppTokens.onSurface(context);
-    final border = isDark ? AppTokens.darkBorder : AppTokens.lightBorder;
+    final border = isDark
+        ? AppTokens.darkBorder
+        : AppTokens.bpsBlueDark.withValues(alpha: 0.08);
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: NewsState.categories.map((cat) {
-        final selected = selectedCategory == cat;
-        final icon = switch (cat) {
-          'Berita Resmi Statistik' => Icons.campaign_outlined,
-          'Kegiatan' => Icons.event_note_rounded,
-          'Informasi Layanan' => Icons.info_outline_rounded,
-          _ => Icons.apps_rounded,
-        };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: List.generate(NewsState.categories.length, (idx) {
+          final cat = NewsState.categories[idx];
+          final selected = selectedCategory == cat;
+          final icon = switch (cat) {
+            'Berita Resmi Statistik' => Icons.campaign_outlined,
+            'Kegiatan' => Icons.event_note_rounded,
+            'Informasi Layanan' => Icons.info_outline_rounded,
+            _ => Icons.apps_rounded,
+          };
 
-        return Semantics(
-          button: true,
-          selected: selected,
-          label: 'Filter kategori $cat',
-          child: Material(
-            color: selected ? activeBg : inactiveBg,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              side: BorderSide(
-                color: selected ? activeBg : border,
-                width: 1.3,
-              ),
+          return Padding(
+            padding: EdgeInsets.only(
+              right: idx == NewsState.categories.length - 1 ? 0 : 8,
             ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => onSelected(cat),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppTokens.minTouchTarget,
-                ),
+            child: Semantics(
+              button: true,
+              selected: selected,
+              label: 'Filter kategori $cat',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onSelected(cat),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        selected ? Icons.check_circle_rounded : icon,
-                        size: 20,
-                        color: selected ? Colors.white : inactiveFg,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          cat,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: selected ? Colors.white : inactiveFg,
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: selected
+                          ? const LinearGradient(
+                              colors: [
+                                AppTokens.bpsBlue,
+                                AppTokens.bpsBlueDark,
+                              ],
+                            )
+                          : null,
+                      color: selected ? null : inactiveBg,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      border: selected ? null : Border.all(color: border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (selected
+                                  ? AppTokens.bpsBlue
+                                  : AppTokens.bpsBlueDark)
+                              .withValues(
+                            alpha: selected ? 0.26 : (isDark ? 0.20 : 0.05),
                           ),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
                         ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            selected ? Icons.check_circle_rounded : icon,
+                            size: 16,
+                            color: selected ? Colors.white : AppTokens.bpsBlue,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            cat,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: selected ? Colors.white : inactiveFg,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }),
+      ),
     );
   }
 }
@@ -258,13 +284,13 @@ class _NewsCard extends StatelessWidget {
 
     return SolidCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               AppStatusBadge(
@@ -275,13 +301,13 @@ class _NewsCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.calendar_today_rounded, size: 16, color: muted),
-                  const SizedBox(width: 6),
+                  Icon(Icons.calendar_today_rounded, size: 14, color: muted),
+                  const SizedBox(width: 5),
                   Flexible(
                     child: Text(
                       item.releaseDate,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: muted,
                       ),
@@ -291,28 +317,28 @@ class _NewsCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             item.title,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
               color: AppTokens.onSurface(context),
-              height: 1.35,
+              height: 1.32,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             item.summary,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               color: muted,
-              height: 1.5,
+              height: 1.48,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -320,14 +346,14 @@ class _NewsCard extends StatelessWidget {
                 child: Text(
                   'Baca Selengkapnya',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: accent,
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Icon(Icons.arrow_forward_rounded, size: 20, color: accent),
+              const SizedBox(width: 4),
+              Icon(Icons.arrow_forward_rounded, size: 18, color: accent),
             ],
           ),
         ],
