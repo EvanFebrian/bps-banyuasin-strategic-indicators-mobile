@@ -1,9 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/app_status_badge.dart';
+import '../../../../core/widgets/app_surfaces.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_state_view.dart';
+import '../../domain/entities/news_item.dart';
 import '../cubit/news_cubit.dart';
 
 class NewsListPage extends StatefulWidget {
@@ -25,192 +31,306 @@ class _NewsListPageState extends State<NewsListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Berita & BRS'),
-        actions: [
-          IconButton(
-            tooltip: 'Muat ulang',
-            onPressed: () => context.read<NewsCubit>().loadNews(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: BlocBuilder<NewsCubit, NewsState>(
-        builder: (context, state) {
-          if (state.status == NewsStatus.initial ||
-              (state.status == NewsStatus.loading && state.items.isEmpty)) {
-            return const LoadingView(message: 'Memuat berita terbaru...');
-          }
-          if (state.status == NewsStatus.failure && state.items.isEmpty) {
-            return ErrorRetryView(
-              message: state.errorMessage ?? 'Terjadi kesalahan.',
-              onRetry: () => context.read<NewsCubit>().loadNews(),
-            );
-          }
-
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _searchController,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (value) =>
-                          context.read<NewsCubit>().loadNews(keyword: value),
-                      onChanged: (value) {
-                        if (value.isEmpty) {
-                          context.read<NewsCubit>().loadNews(keyword: '');
-                        }
-                        setState(() {});
-                      },
-                      decoration: InputDecoration(
-                        hintText: 'Cari berita atau rilis statistik...',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                onPressed: () {
-                                  _searchController.clear();
-                                  context
-                                      .read<NewsCubit>()
-                                      .loadNews(keyword: '');
-                                  setState(() {});
-                                },
-                                icon: const Icon(Icons.clear_rounded),
-                              )
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: NewsState.categories.map((cat) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(cat),
-                              selected: state.selectedCategory == cat,
-                              onSelected: (_) =>
-                                  context.read<NewsCubit>().selectCategory(cat),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ],
+      body: AppBackdrop(
+        child: Column(
+          children: [
+            AppPageHeader(
+              leadingIcon: Icons.article_rounded,
+              title: 'Berita Statistik',
+              subtitle: 'Kabar terbaru dan Berita Resmi Statistik BPS',
+              actions: [
+                AppLabeledActionButton(
+                  icon: Icons.refresh_rounded,
+                  label: 'Muat Ulang',
+                  tooltip: 'Perbarui daftar berita',
+                  onPressed: () => context.read<NewsCubit>().loadNews(),
                 ),
-              ),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: () => context.read<NewsCubit>().loadNews(),
-                  child: state.items.isEmpty
-                      ? ListView(
-                          children: const [
-                            SizedBox(height: 80),
-                            EmptyStateView(
-                              title: 'Berita tidak ditemukan',
-                              subtitle: 'Coba kata kunci lain.',
-                              icon: Icons.article_outlined,
-                            ),
-                          ],
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          itemCount:
-                              state.items.length + (state.fromCache ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (state.fromCache && index == 0) {
-                              return const OfflineBanner();
+              ],
+            ),
+            Expanded(
+              child: BlocBuilder<NewsCubit, NewsState>(
+                builder: (context, state) {
+                  if (state.status == NewsStatus.initial ||
+                      (state.status == NewsStatus.loading &&
+                          state.items.isEmpty)) {
+                    return const LoadingView(
+                      message: 'Sedang memuat berita terbaru...',
+                    );
+                  }
+                  if (state.status == NewsStatus.failure &&
+                      state.items.isEmpty) {
+                    return ErrorRetryView(
+                      message: state.errorMessage ??
+                          'Daftar berita belum bisa dimuat.',
+                      onRetry: () => context.read<NewsCubit>().loadNews(),
+                    );
+                  }
+
+                  final hasActiveFilter = state.selectedCategory != 'Semua' ||
+                      _searchController.text.isNotEmpty;
+
+                  return RefreshIndicator(
+                    onRefresh: () => context.read<NewsCubit>().loadNews(),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.spaceMd,
+                        AppTokens.spaceMd,
+                        AppTokens.spaceMd,
+                        AppTokens.spaceXl,
+                      ),
+                      children: [
+                        if (state.fromCache) const OfflineBanner(),
+                        AppTextField(
+                          controller: _searchController,
+                          hintText: 'Cari berita (misal: inflasi, sensus)...',
+                          prefixIcon: Icons.search_rounded,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: (value) => context
+                              .read<NewsCubit>()
+                              .loadNews(keyword: value),
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              context.read<NewsCubit>().loadNews(keyword: '');
                             }
-                            final item = state
-                                .items[state.fromCache ? index - 1 : index];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Card(
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  onTap: () => context.push('/news/${item.id}'),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(15),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 9,
-                                                vertical: 3,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: AppTheme.accentOrange
-                                                    .withValues(alpha: 0.14),
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                              ),
-                                              child: Text(
-                                                item.category,
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFFE65100),
-                                                ),
-                                              ),
-                                            ),
-                                            const Spacer(),
-                                            Icon(
-                                              Icons.calendar_today_rounded,
-                                              size: 13,
-                                              color: Colors.blueGrey.shade500,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              item.releaseDate,
-                                              style: TextStyle(
-                                                fontSize: 11.5,
-                                                color: Colors.blueGrey.shade600,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          item.title,
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF102A43),
-                                            height: 1.3,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          item.summary,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: Colors.blueGrey.shade700,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
+                          },
+                          onClear: () {
+                            _searchController.clear();
+                            context.read<NewsCubit>().loadNews(keyword: '');
                           },
                         ),
+                        const SizedBox(height: AppTokens.spaceSm),
+                        _NewsCategoryBar(
+                          selectedCategory: state.selectedCategory,
+                          onSelected: (cat) =>
+                              context.read<NewsCubit>().selectCategory(cat),
+                        ),
+                        const SizedBox(height: AppTokens.spaceMd),
+                        if (state.items.isEmpty)
+                          EmptyStateView(
+                            title: 'Berita belum ditemukan',
+                            subtitle:
+                                'Coba gunakan kata kunci lain atau pilih kategori "Semua".',
+                            icon: Icons.article_outlined,
+                            action: hasActiveFilter
+                                ? AppButton(
+                                    label: 'Tampilkan Semua Berita',
+                                    icon: Icons.restart_alt_rounded,
+                                    variant: AppButtonVariant.secondary,
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      context.read<NewsCubit>().loadNews(
+                                            keyword: '',
+                                            category: 'Semua',
+                                          );
+                                    },
+                                  )
+                                : null,
+                          )
+                        else
+                          ...state.items.map(
+                            (item) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppTokens.spaceSm,
+                              ),
+                              child: _NewsCard(
+                                item: item,
+                                onTap: () => context.push('/news/${item.id}'),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewsCategoryBar extends StatelessWidget {
+  const _NewsCategoryBar({
+    required this.selectedCategory,
+    required this.onSelected,
+  });
+
+  final String selectedCategory;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = AppTokens.bpsBlueDark;
+    final inactiveBg = AppTokens.solidSurface(context);
+    final inactiveFg = AppTokens.onSurface(context);
+    final border = isDark ? AppTokens.darkBorder : AppTokens.lightBorder;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: NewsState.categories.map((cat) {
+        final selected = selectedCategory == cat;
+        final icon = switch (cat) {
+          'Berita Resmi Statistik' => Icons.campaign_outlined,
+          'Kegiatan' => Icons.event_note_rounded,
+          'Informasi Layanan' => Icons.info_outline_rounded,
+          _ => Icons.apps_rounded,
+        };
+
+        return Semantics(
+          button: true,
+          selected: selected,
+          label: 'Filter kategori $cat',
+          child: Material(
+            color: selected ? activeBg : inactiveBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              side: BorderSide(
+                color: selected ? activeBg : border,
+                width: 1.3,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => onSelected(cat),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppTokens.minTouchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        selected ? Icons.check_circle_rounded : icon,
+                        size: 20,
+                        color: selected ? Colors.white : inactiveFg,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          cat,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: selected ? Colors.white : inactiveFg,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _NewsCard extends StatelessWidget {
+  const _NewsCard({
+    required this.item,
+    required this.onTap,
+  });
+
+  final NewsItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AppTokens.primaryText(context);
+    final muted = AppTokens.onSurfaceMuted(context);
+    final isBrs = item.category.toLowerCase().contains('resmi');
+    final categoryIcon = isBrs
+        ? Icons.campaign_outlined
+        : item.category.toLowerCase().contains('kegiatan')
+            ? Icons.event_note_rounded
+            : Icons.info_outline_rounded;
+
+    return SolidCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppStatusBadge(
+                label: item.category,
+                icon: categoryIcon,
+                tone: isBrs ? AppStatusTone.warning : AppStatusTone.info,
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.calendar_today_rounded, size: 16, color: muted),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      item.releaseDate,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          );
-        },
+          ),
+          const SizedBox(height: 12),
+          Text(
+            item.title,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppTokens.onSurface(context),
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            item.summary,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 16,
+              color: muted,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  'Baca Selengkapnya',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.arrow_forward_rounded, size: 20, color: accent),
+            ],
+          ),
+        ],
       ),
     );
   }
