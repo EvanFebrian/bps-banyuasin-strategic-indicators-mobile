@@ -1,0 +1,9 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# VS Code extension runtime artifacts
+.github/modernize/
