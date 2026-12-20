@@ -7,7 +7,7 @@ import '../../domain/repositories/indicators_repository.dart';
 
 enum TableDetailStatus { initial, loading, success, failure }
 
-enum TableViewMode { table, chart }
+enum TableViewMode { table, chart, guide }
 
 class TableDetailState extends Equatable {
   const TableDetailState({

@@ -121,6 +121,17 @@ class BpsMockData
                         ['label' => 'Banyuasin II', 'value' => 32490],
                     ],
                 ],
+                'interpretation' => [
+                    'definition' => 'Jumlah penduduk menggambarkan total penduduk yang bertempat tinggal di wilayah Kabupaten Banyuasin menurut kecamatan, baik berdasarkan tempat tinggal resmi maupun lama menetap sesuai konsep kependudukan BPS.',
+                    'how_to_read' => 'Baris menunjukkan nama kecamatan, sedangkan kolom menunjukkan tahun pengamatan (2023–2025) dalam satuan Jiwa. Bandingkan angka ke kanan untuk melihat pertumbuhan tiap tahun, dan bandingkan ke bawah untuk melihat persebaran kepadatan antar-kecamatan.',
+                    'example_reading' => 'Pada tahun 2025, jumlah penduduk Kecamatan Talang Kelapa tercatat 166.310 jiwa (tertinggi di antara kecamatan yang ditampilkan), jauh di atas Kecamatan Banyuasin II yang berjumlah 32.490 jiwa.',
+                    'key_insights' => [
+                        'Talang Kelapa dan Banyuasin III menampung konsentrasi penduduk terbesar karena berperan sebagai kawasan penyangga Kota Palembang dan pusat pemerintahan.',
+                        'Seluruh 10 kecamatan yang ditampilkan mengalami tren kenaikan jumlah penduduk secara konsisten dari tahun 2023 hingga 2025.',
+                        'Perbedaan sebaran antar-kecamatan menjadi dasar penting bagi perencanaan fasilitas kesehatan, sekolah, dan infrastruktur dasar daerah.',
+                    ],
+                    'methodology_note' => 'Data kependudukan BPS disusun berdasarkan hasil Sensus Penduduk, Survei Penduduk Antar Sensus (SUPAS), dan proyeksi penduduk yang diperbarui secara berkala. Angka pada tampilan ini merupakan data contoh untuk pratinjau aplikasi.',
+                ],
             ],
             [
                 'id' => 'ipm-banyuasin',
@@ -150,6 +161,17 @@ class BpsMockData
                         ['label' => '2025', 'value' => 71.48],
                     ],
                 ],
+                'interpretation' => [
+                    'definition' => 'Indeks Pembangunan Manusia (IPM) mengukur capaian kualitas pembangunan manusia dari tiga dimensi dasar: umur panjang dan hidup sehat (UHH), pengetahuan (HLS & RLS), serta standar hidup layak (pengeluaran per kapita yang disesuaikan).',
+                    'how_to_read' => 'Nilai IPM berada pada skala 0 hingga 100 poin — semakin tinggi nilainya berarti semakin baik kualitas hidup penduduk. Baris komponen membantu melihat dimensi mana yang paling mendorong kenaikan IPM dari tahun 2021 ke 2025.',
+                    'example_reading' => 'Pada tahun 2025, IPM Kabupaten Banyuasin mencapai 71,48 poin, meningkat 0,64 poin dibandingkan tahun 2024 (70,84 poin) dan berada pada kategori Tinggi.',
+                    'key_insights' => [
+                        'Kabupaten Banyuasin berhasil menembus dan mempertahankan status IPM kategori Tinggi (≥ 70) sejak tahun 2023 hingga 2025.',
+                        'Seluruh komponen pembentuk naik konsisten: Umur Harapan Hidup mencapai 70,42 tahun, Harapan Lama Sekolah 12,48 tahun, dan Rata-rata Lama Sekolah 8,02 tahun.',
+                        'Pengeluaran per kapita yang disesuaikan meningkat menjadi Rp 11.610 ribu/tahun, mencerminkan membaiknya daya beli masyarakat.',
+                    ],
+                    'methodology_note' => 'Klasifikasi status IPM standar BPS: Rendah (< 60), Sedang (60–69,99), Tinggi (70–79,99), dan Sangat Tinggi (≥ 80). Dihitung dengan metode baru menggunakan rata-rata geometrik ketiga dimensi.',
+                ],
             ],
             [
                 'id' => 'kemiskinan-banyuasin',
@@ -178,6 +200,17 @@ class BpsMockData
                         ['label' => '2024', 'value' => 9.78],
                         ['label' => '2025', 'value' => 9.36],
                     ],
+                ],
+                'interpretation' => [
+                    'definition' => 'Persentase Penduduk Miskin (P0) menunjukkan proporsi penduduk yang memiliki rata-rata pengeluaran per kapita sebulan di bawah Garis Kemiskinan (GK) — yaitu nilai minimum kebutuhan makanan dan non-makanan.',
+                    'how_to_read' => 'Untuk persentase (%) dan jumlah penduduk miskin (ribu jiwa), tren MENURUN menandakan kondisi kesejahteraan MEMBAIK. Sebaliknya, kenaikan Garis Kemiskinan (Rp) wajar terjadi setiap tahun karena mengikuti perubahan harga/inflasi kebutuhan dasar.',
+                    'example_reading' => 'Pada tahun 2025, persentase penduduk miskin Banyuasin sebesar 9,36% (sekitar 82,10 ribu jiwa) dengan batas Garis Kemiskinan Rp 571.300 per kapita per bulan.',
+                    'key_insights' => [
+                        'Tingkat kemiskinan turun konsisten selama 5 tahun berturut-turut, dari 10,85% (2021) menjadi 9,36% (2025) atau berkurang 1,49 persen poin.',
+                        'Secara absolut, sekitar 11,3 ribu jiwa penduduk keluar dari kategori miskin sepanjang periode 2021–2025 (dari 93,40 ribu menjadi 82,10 ribu jiwa).',
+                        'Garis Kemiskinan naik dari Rp 468.250 menjadi Rp 571.300 seiring penyesuaian harga komoditas makanan dan kebutuhan pokok.',
+                    ],
+                    'methodology_note' => 'BPS mengukur kemiskinan menggunakan pendekatan kebutuhan dasar (basic needs approach) melalui data Survei Sosial Ekonomi Nasional (Susenas), mencakup setara 2.100 kkal/kapita/hari untuk komponen makanan ditambah kebutuhan dasar non-makanan.',
                 ],
             ],
             [
@@ -210,6 +243,17 @@ class BpsMockData
                         ['label' => 'Transportasi', 'value' => 6.75],
                         ['label' => 'Infokom', 'value' => 7.81],
                     ],
+                ],
+                'interpretation' => [
+                    'definition' => 'Laju Pertumbuhan PDRB Atas Dasar Harga Konstan (ADHK) mengukur pertumbuhan produksi barang dan jasa secara riil di Kabupaten Banyuasin setelah menghilangkan pengaruh kenaikan harga (inflasi).',
+                    'how_to_read' => 'Angka dalam satuan persen (%) positif menandakan ekonomi sedang berekspansi dibanding tahun sebelumnya, sedangkan angka negatif berarti kontraksi. Bandingkan baris antar-sektor untuk melihat lapangan usaha dengan laju pertumbuhan tercepat.',
+                    'example_reading' => 'Pada tahun 2025, perekonomian Kabupaten Banyuasin tumbuh sebesar 5,18%, dengan pertumbuhan tercepat berasal dari sektor Informasi & Komunikasi (7,81%) serta Transportasi & Pergudangan (6,75%).',
+                    'key_insights' => [
+                        'Pertumbuhan total PDRB mengalami akselerasi berkelanjutan dari 4,76% (2023) menjadi 4,91% (2024) dan 5,18% (2025).',
+                        'Sektor jasa modern (Informasi & Komunikasi serta Transportasi & Pergudangan) memimpin laju pertumbuhan di atas rata-rata kabupaten.',
+                        'Seluruh lapangan usaha yang ditampilkan tumbuh positif di atas 4,6%, sementara Pertanian dan Industri Pengolahan tetap menjadi fondasi utama ekonomi daerah.',
+                    ],
+                    'methodology_note' => 'PDRB ADHK dihitung menggunakan tahun dasar 2010 = 100 sesuai standar System of National Accounts (SNA) dan pedoman BPS. Perbedaan angka antar-sektor menunjukkan kecepatan tumbuh, bukan otomatis besar kontribusinya.',
                 ],
             ],
         ];

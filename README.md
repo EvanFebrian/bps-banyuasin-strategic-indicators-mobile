@@ -2,7 +2,7 @@
 
 **Aplikasi Mobile Visualisasi Tabel Indikator Strategis, Representasi Grafik, & Panduan Interpretasi Data Statistik — BPS Kabupaten Banyuasin**
 
-Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (kode wilayah `1607`). Fokus utama proyek ini adalah menyajikan **Tabel Indikator Strategis** resmi yang nyaman dibaca di layar smartphone (kolom pertama terkunci / *sticky column*), dilengkapi **representasi grafik interaktif** serta **panduan cara membaca dan menginterpretasi data** *(dalam pengembangan bertahap)* agar tren sosial-ekonomi daerah lebih mudah dipahami masyarakat, akademisi, dan pemangku kebijakan.
+Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (kode wilayah `1607`). Fokus utama proyek ini adalah menyajikan **Tabel Indikator Strategis** resmi yang nyaman dibaca di layar smartphone (kolom pertama terkunci / *sticky column*), dilengkapi **representasi grafik interaktif** serta **panduan cara membaca dan menginterpretasi data** pada setiap tabel agar tren sosial-ekonomi daerah lebih mudah dipahami masyarakat, akademisi, dan pemangku kebijakan.
 
 ---
 
@@ -10,8 +10,8 @@ Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (
 
 1. **Tabel Indikator Strategis *(Fitur Unggulan)***:
    - Ringkasan kartu indikator utama (KPI): Jumlah Penduduk, IPM, Persentase Penduduk Miskin, Laju Pertumbuhan Ekonomi, TPT, dan Inflasi YoY.
-   - Pencarian tabel, filter kategori (`Kependudukan`, `Sosial`, `Ekonomi`), tabel dengan *sticky column* (`data_table_2`), toggle **Tabel ↔ Grafik** (`fl_chart`), bookmark, dan *offline cache*.
-   - Dirancang siap diperluas dengan panel **Cara Membaca / Interpretasi Data** di tiap tabel indikator.
+   - Pencarian tabel, filter kategori (`Kependudukan`, `Sosial`, `Ekonomi`), tabel dengan *sticky column* (`data_table_2`), toggle **Tabel ↔ Grafik ↔ Cara Baca**, bookmark, dan *offline cache*.
+   - Tab **Cara Baca (Panduan Interpretasi Data)** pada setiap tabel indikator: definisi indikator, cara membaca satuan/baris/kolom, contoh pembacaan angka Banyuasin, sorotan tren utama, dan catatan konsep/metodologi BPS.
 2. **Berita & BRS**: Daftar Berita Resmi Statistik dan kegiatan, pencarian, halaman detail, dan tautan sumber resmi ke `banyuasinkab.bps.go.id`.
 3. **Publikasi Statistik**: Katalog publikasi (nomor katalog, nomor publikasi, ISSN, tanggal rilis, ukuran berkas), abstraksi, dan tombol buka/unduh PDF.
 4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket otomatis (`BPS-1607-YYYYMMDD-XXXX`), dan fitur cek status tiket.

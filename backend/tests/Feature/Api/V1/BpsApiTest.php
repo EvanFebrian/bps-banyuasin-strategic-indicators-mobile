@@ -31,10 +31,26 @@ class BpsApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonCount(1, 'data');
 
-        $this->getJson('/api/v1/tables/penduduk-kecamatan')
+        $detailPenduduk = $this->getJson('/api/v1/tables/penduduk-kecamatan')
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.id', 'penduduk-kecamatan');
+            ->assertJsonPath('data.id', 'penduduk-kecamatan')
+            ->assertJsonCount(3, 'data.interpretation.key_insights');
+
+        $this->assertNotEmpty($detailPenduduk->json('data.interpretation.definition'));
+        $this->assertNotEmpty($detailPenduduk->json('data.interpretation.how_to_read'));
+        $this->assertNotEmpty($detailPenduduk->json('data.interpretation.example_reading'));
+        $this->assertNotEmpty($detailPenduduk->json('data.interpretation.methodology_note'));
+
+        $detailIpm = $this->getJson('/api/v1/tables/ipm-banyuasin')
+            ->assertOk()
+            ->assertJsonPath('data.id', 'ipm-banyuasin')
+            ->assertJsonCount(3, 'data.interpretation.key_insights');
+
+        $this->assertNotEmpty($detailIpm->json('data.interpretation.definition'));
+        $this->assertNotEmpty($detailIpm->json('data.interpretation.how_to_read'));
+        $this->assertNotEmpty($detailIpm->json('data.interpretation.example_reading'));
+        $this->assertNotEmpty($detailIpm->json('data.interpretation.methodology_note'));
 
         $this->getJson('/api/v1/tables/tidak-ada')
             ->assertNotFound()

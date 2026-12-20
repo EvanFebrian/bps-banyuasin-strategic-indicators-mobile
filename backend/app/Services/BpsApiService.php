@@ -187,7 +187,47 @@ class BpsApiService
      */
     public function getTableDetail(string $id): ?array
     {
-        return $this->findById(BpsMockData::tables(), $id);
+        $curated = $this->findById(BpsMockData::tables(), $id);
+        if ($this->shouldUseMock() || $curated !== null) {
+            return $curated;
+        }
+
+        $cacheKey = sprintf('bps:%s:tables:detail:%s', $this->domain(), $id);
+
+        return Cache::remember($cacheKey, $this->cacheTtl(), function () use ($id): ?array {
+            $payload = $this->requestBps("view/domain/{$this->domain()}/model/statictable/lang/ind/id/{$id}");
+            $data = $payload['data'] ?? null;
+            if (! is_array($data)) {
+                return null;
+            }
+
+            $title = (string) ($data['title'] ?? 'Tabel Statistik BPS');
+            $subject = (string) ($data['subj'] ?? 'Umum');
+            $updatedAt = (string) ($data['upd_date'] ?? '');
+
+            return [
+                'id' => (string) ($data['table_id'] ?? $id),
+                'title' => $title,
+                'category' => $subject,
+                'unit' => '-',
+                'period' => $updatedAt,
+                'updated_at' => $updatedAt,
+                'source' => 'BPS Kabupaten Banyuasin (Web API)',
+                'columns' => [],
+                'rows' => [],
+                'interpretation' => [
+                    'definition' => "Tabel statis \"{$title}\" menyajikan data resmi kategori {$subject} untuk Kabupaten Banyuasin (kode wilayah {$this->domain()}).",
+                    'how_to_read' => 'Perhatikan judul tabel, satuan yang tercantum pada kepala kolom, dan periode waktu pengamatan sebelum membandingkan angka antar-baris atau antar-tahun.',
+                    'example_reading' => 'Bandingkan nilai pada kolom tahun terbaru dengan tahun sebelumnya untuk mengetahui apakah terjadi peningkatan atau penurunan.',
+                    'key_insights' => [
+                        'Data bersumber langsung dari publikasi resmi Web API BPS Kabupaten Banyuasin.',
+                        'Periksa catatan kaki tabel untuk memahami cakupan wilayah dan definisi variabel.',
+                        'Gunakan perbandingan persentase atau selisih antar-periode agar interpretasi lebih objektif.',
+                    ],
+                    'methodology_note' => 'Untuk metadata teknis lengkap dan catatan metodologi rinci, silakan rujuk publikasi terkait di situs resmi banyuasinkab.bps.go.id.',
+                ],
+            ];
+        });
     }
 
     /**

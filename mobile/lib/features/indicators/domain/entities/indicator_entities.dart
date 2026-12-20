@@ -182,6 +182,50 @@ class TableChartData extends Equatable {
   List<Object?> get props => [type, xLabel, yLabel, points];
 }
 
+class TableInterpretation extends Equatable {
+  const TableInterpretation({
+    required this.definition,
+    required this.howToRead,
+    required this.exampleReading,
+    required this.keyInsights,
+    required this.methodologyNote,
+  });
+
+  final String definition;
+  final String howToRead;
+  final String exampleReading;
+  final List<String> keyInsights;
+  final String methodologyNote;
+
+  factory TableInterpretation.fromJson(Map<String, dynamic> json) {
+    final rawInsights = json['key_insights'] as List<dynamic>? ?? const [];
+    return TableInterpretation(
+      definition: json['definition']?.toString() ?? '',
+      howToRead: json['how_to_read']?.toString() ?? '',
+      exampleReading: json['example_reading']?.toString() ?? '',
+      keyInsights: rawInsights.map((e) => e.toString()).toList(),
+      methodologyNote: json['methodology_note']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'definition': definition,
+        'how_to_read': howToRead,
+        'example_reading': exampleReading,
+        'key_insights': keyInsights,
+        'methodology_note': methodologyNote,
+      };
+
+  @override
+  List<Object?> get props => [
+        definition,
+        howToRead,
+        exampleReading,
+        keyInsights,
+        methodologyNote,
+      ];
+}
+
 class StatTableDetail extends Equatable {
   const StatTableDetail({
     required this.id,
@@ -194,6 +238,7 @@ class StatTableDetail extends Equatable {
     required this.columns,
     required this.rows,
     this.chart,
+    this.interpretation,
   });
 
   final String id;
@@ -206,11 +251,13 @@ class StatTableDetail extends Equatable {
   final List<String> columns;
   final List<List<String>> rows;
   final TableChartData? chart;
+  final TableInterpretation? interpretation;
 
   factory StatTableDetail.fromJson(Map<String, dynamic> json) {
     final rawColumns = json['columns'] as List<dynamic>? ?? const [];
     final rawRows = json['rows'] as List<dynamic>? ?? const [];
     final rawChart = json['chart'];
+    final rawInterpretation = json['interpretation'];
     return StatTableDetail(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
@@ -227,6 +274,9 @@ class StatTableDetail extends Equatable {
       chart: rawChart is Map<String, dynamic>
           ? TableChartData.fromJson(rawChart)
           : null,
+      interpretation: rawInterpretation is Map<String, dynamic>
+          ? TableInterpretation.fromJson(rawInterpretation)
+          : null,
     );
   }
 
@@ -241,6 +291,7 @@ class StatTableDetail extends Equatable {
         'columns': columns,
         'rows': rows,
         if (chart != null) 'chart': chart!.toJson(),
+        if (interpretation != null) 'interpretation': interpretation!.toJson(),
       };
 
   @override
@@ -255,5 +306,6 @@ class StatTableDetail extends Equatable {
         columns,
         rows,
         chart,
+        interpretation,
       ];
 }

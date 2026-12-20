@@ -55,6 +55,27 @@ class TableDetailPage extends StatelessWidget {
 
           final table = state.table!;
           final hasChart = table.chart != null && table.chart!.points.isNotEmpty;
+          final hasGuide = table.interpretation != null;
+
+          final segments = <ButtonSegment<TableViewMode>>[
+            const ButtonSegment<TableViewMode>(
+              value: TableViewMode.table,
+              icon: Icon(Icons.table_chart_outlined),
+              label: Text('Tabel'),
+            ),
+            if (hasChart)
+              const ButtonSegment<TableViewMode>(
+                value: TableViewMode.chart,
+                icon: Icon(Icons.bar_chart_rounded),
+                label: Text('Grafik'),
+              ),
+            if (hasGuide)
+              const ButtonSegment<TableViewMode>(
+                value: TableViewMode.guide,
+                icon: Icon(Icons.lightbulb_outline_rounded),
+                label: Text('Cara Baca'),
+              ),
+          ];
 
           return Padding(
             padding: const EdgeInsets.all(16),
@@ -78,22 +99,12 @@ class TableDetailPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                if (hasChart)
+                if (segments.length > 1)
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<TableViewMode>(
-                      segments: const [
-                        ButtonSegment<TableViewMode>(
-                          value: TableViewMode.table,
-                          icon: Icon(Icons.table_chart_outlined),
-                          label: Text('Tabel'),
-                        ),
-                        ButtonSegment<TableViewMode>(
-                          value: TableViewMode.chart,
-                          icon: Icon(Icons.bar_chart_rounded),
-                          label: Text('Grafik'),
-                        ),
-                      ],
+                      showSelectedIcon: false,
+                      segments: segments,
                       selected: {state.viewMode},
                       onSelectionChanged: (selection) {
                         context
@@ -102,14 +113,29 @@ class TableDetailPage extends StatelessWidget {
                       },
                     ),
                   ),
-                const SizedBox(height: 14),
-                Expanded(
-                  child: Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: state.viewMode == TableViewMode.chart && hasChart
-                        ? _ChartView(chart: table.chart!)
-                        : _StickyDataTable(table: table),
+                if (state.viewMode == TableViewMode.table && hasGuide) ...[
+                  const SizedBox(height: 10),
+                  _ReadingGuideShortcutBanner(
+                    onTap: () => context
+                        .read<TableDetailCubit>()
+                        .setViewMode(TableViewMode.guide),
                   ),
+                ],
+                const SizedBox(height: 12),
+                Expanded(
+                  child: state.viewMode == TableViewMode.guide && hasGuide
+                      ? _InterpretationGuideView(
+                          interpretation: table.interpretation!,
+                          unit: table.unit,
+                          period: table.period,
+                        )
+                      : Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: state.viewMode == TableViewMode.chart &&
+                                  hasChart
+                              ? _ChartView(chart: table.chart!)
+                              : _StickyDataTable(table: table),
+                        ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -316,6 +342,317 @@ class _ChartView extends StatelessWidget {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _ReadingGuideShortcutBanner extends StatelessWidget {
+  const _ReadingGuideShortcutBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.primaryBlue.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppTheme.primaryBlue.withValues(alpha: 0.2),
+            ),
+          ),
+          child: const Row(
+            children: [
+              Icon(
+                Icons.lightbulb_outline_rounded,
+                size: 18,
+                color: AppTheme.primaryBlue,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Bingung arti angkanya? Lihat panduan Cara Baca',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryBlue,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppTheme.primaryBlue,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InterpretationGuideView extends StatelessWidget {
+  const _InterpretationGuideView({
+    required this.interpretation,
+    required this.unit,
+    required this.period,
+  });
+
+  final TableInterpretation interpretation;
+  final String unit;
+  final String period;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 12),
+      children: [
+        if (interpretation.definition.isNotEmpty) ...[
+          _GuideSectionCard(
+            icon: Icons.info_outline_rounded,
+            accentColor: AppTheme.primaryBlue,
+            title: 'Apa Arti Indikator Ini?',
+            child: Text(
+              interpretation.definition,
+              style: const TextStyle(
+                fontSize: 13.5,
+                height: 1.55,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (interpretation.howToRead.isNotEmpty) ...[
+          _GuideSectionCard(
+            icon: Icons.menu_book_rounded,
+            accentColor: AppTheme.accentGreen,
+            title: 'Cara Membaca Tabel & Satuan',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _MetaChip(label: 'Satuan: $unit'),
+                    _MetaChip(label: 'Periode: $period'),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  interpretation.howToRead,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.55,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (interpretation.exampleReading.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF3FC),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppTheme.primaryBlue.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.format_quote_rounded,
+                      size: 20,
+                      color: AppTheme.primaryBlue,
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'Contoh Cara Membaca Data',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primaryBlue,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  interpretation.exampleReading,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.55,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF102A43),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (interpretation.keyInsights.isNotEmpty) ...[
+          _GuideSectionCard(
+            icon: Icons.insights_rounded,
+            accentColor: AppTheme.accentOrange,
+            title: 'Sorotan & Tren Utama',
+            child: Column(
+              children: List.generate(
+                interpretation.keyInsights.length,
+                (index) => Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == interpretation.keyInsights.length - 1
+                        ? 0
+                        : 10,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 22,
+                        height: 22,
+                        margin: const EdgeInsets.only(top: 1),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentOrange.withValues(alpha: 0.14),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${index + 1}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFE65100),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          interpretation.keyInsights[index],
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            height: 1.5,
+                            color: Color(0xFF1E293B),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (interpretation.methodologyNote.isNotEmpty)
+          _GuideSectionCard(
+            icon: Icons.verified_outlined,
+            accentColor: Colors.blueGrey.shade600,
+            title: 'Catatan Konsep & Metodologi BPS',
+            child: Text(
+              interpretation.methodologyNote,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.55,
+                color: Colors.blueGrey.shade800,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _GuideSectionCard extends StatelessWidget {
+  const _GuideSectionCard({
+    required this.icon,
+    required this.accentColor,
+    required this.title,
+    required this.child,
+  });
+
+  final IconData icon;
+  final Color accentColor;
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, size: 18, color: accentColor),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF102A43),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaChip extends StatelessWidget {
+  const _MetaChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.accentGreen.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: AppTheme.accentGreen,
         ),
       ),
     );
