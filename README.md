@@ -10,8 +10,8 @@ Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (
 
 1. **Tabel Indikator Strategis *(Fitur Unggulan)***:
    - Ringkasan kartu indikator utama (KPI): Jumlah Penduduk, IPM, Persentase Penduduk Miskin, Laju Pertumbuhan Ekonomi, TPT, dan Inflasi YoY.
-   - Pencarian tabel, filter kategori (`Kependudukan`, `Sosial`, `Ekonomi`), tabel dengan *sticky column* (`data_table_2`), toggle **Tabel ↔ Grafik ↔ Cara Baca**, bookmark, dan *offline cache*.
-   - Tab **Cara Baca (Panduan Interpretasi Data)** pada setiap tabel indikator: definisi indikator, cara membaca satuan/baris/kolom, contoh pembacaan angka Banyuasin, sorotan tren utama, dan catatan konsep/metodologi BPS.
+   - Pencarian tabel, filter kategori (`Kependudukan`, `Sosial`, `Ekonomi`), tabel dengan *sticky column* (`data_table_2`), toggle **Tabel ↔ Grafik & Interpretasi**, bookmark, dan *offline cache*.
+   - Bagian **Grafik & Interpretasi** menampilkan grafik visualisasi di bagian atas dan panduan interpretasi data tepat di bawahnya dalam satu halaman: definisi indikator, panduan satuan & struktur tabel, contoh interpretasi angka Banyuasin, sorotan tren utama, dan catatan konsep/metodologi BPS.
 2. **Berita & BRS**: Daftar Berita Resmi Statistik dan kegiatan, pencarian, halaman detail, dan tautan sumber resmi ke `banyuasinkab.bps.go.id`.
 3. **Publikasi Statistik**: Katalog publikasi (nomor katalog, nomor publikasi, ISSN, tanggal rilis, ukuran berkas), abstraksi, dan tombol buka/unduh PDF.
 4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket otomatis (`BPS-1607-YYYYMMDD-XXXX`), dan fitur cek status tiket.

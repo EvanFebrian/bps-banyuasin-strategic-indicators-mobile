@@ -71,11 +71,11 @@ void main() {
   );
 
   blocTest<TableDetailCubit, TableDetailState>(
-    'setViewMode updates viewMode to guide',
+    'setViewMode updates viewMode to chart',
     build: () => TableDetailCubit(repository),
-    act: (cubit) => cubit.setViewMode(TableViewMode.guide),
+    act: (cubit) => cubit.setViewMode(TableViewMode.chart),
     expect: () => [
-      const TableDetailState(viewMode: TableViewMode.guide),
+      const TableDetailState(viewMode: TableViewMode.chart),
     ],
   );
 

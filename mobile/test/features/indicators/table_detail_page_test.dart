@@ -62,7 +62,8 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('renders Tabel, Grafik, Cara Baca segments and opens guide view',
+  testWidgets(
+      'renders Tabel and Grafik & Interpretasi segments with guide below chart',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -75,28 +76,52 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tabel'), findsOneWidget);
-    expect(find.text('Grafik'), findsOneWidget);
-    expect(find.text('Cara Baca'), findsOneWidget);
+    expect(find.text('Grafik & Interpretasi'), findsOneWidget);
+    expect(find.text('Cara Baca'), findsNothing);
     expect(
-      find.text('Bingung arti angkanya? Lihat panduan Cara Baca'),
+      find.text('Bingung arti angkanya? Lihat Grafik & Interpretasi'),
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Cara Baca'));
+    await tester.tap(find.text('Grafik & Interpretasi'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Nilai IPM (Poin)'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Panduan Interpretasi Data'),
+      200,
+      scrollable: scrollable,
+    );
+    expect(
+      find.text('Panduan Interpretasi Data'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('IPM mengukur capaian kualitas pembangunan manusia.'),
+      200,
+      scrollable: scrollable,
+    );
     expect(
       find.text('IPM mengukur capaian kualitas pembangunan manusia.'),
       findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('IPM Banyuasin 2025 sebesar 71,48 poin (kategori Tinggi).'),
+      200,
+      scrollable: scrollable,
     );
     expect(
       find.text('IPM Banyuasin 2025 sebesar 71,48 poin (kategori Tinggi).'),
       findsOneWidget,
     );
+
     await tester.scrollUntilVisible(
       find.text('Menembus kategori Tinggi sejak 2023.'),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: scrollable,
     );
     expect(
       find.text('Menembus kategori Tinggi sejak 2023.'),
