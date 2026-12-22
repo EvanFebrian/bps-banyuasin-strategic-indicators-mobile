@@ -106,17 +106,95 @@ class BpsApiTest extends TestCase
 
         $create->assertCreated()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.status', 'pending');
+            ->assertJsonPath('data.type', 'audiensi')
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.preferred_date', '2026-12-30')
+            ->assertJsonMissingPath('data.full_name')
+            ->assertJsonMissingPath('data.email')
+            ->assertJsonMissingPath('data.phone')
+            ->assertJsonMissingPath('data.institution')
+            ->assertJsonMissingPath('data.subject')
+            ->assertJsonMissingPath('data.description')
+            ->assertJsonMissingPath('data.admin_notes');
 
         $ticketCode = (string) $create->json('data.ticket_code');
-        $this->assertStringStartsWith('BPS-1607-', $ticketCode);
+        $this->assertMatchesRegularExpression('/^BPS-1607-\d{8}-[A-Z0-9]{10}$/', $ticketCode);
 
-        $this->getJson("/api/v1/service-requests/{$ticketCode}")
+        $this->assertDatabaseHas('service_requests', [
+            'ticket_code' => $ticketCode,
+            'full_name' => 'Siti Aminah',
+            'email' => 'siti@example.com',
+        ]);
+
+        $lookup = $this->getJson("/api/v1/service-requests/{$ticketCode}")
             ->assertOk()
-            ->assertJsonPath('data.ticket_code', $ticketCode);
+            ->assertJsonPath('data.ticket_code', $ticketCode)
+            ->assertJsonPath('data.type', 'audiensi')
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.preferred_date', '2026-12-30')
+            ->assertJsonMissingPath('data.full_name')
+            ->assertJsonMissingPath('data.email')
+            ->assertJsonMissingPath('data.phone')
+            ->assertJsonMissingPath('data.institution')
+            ->assertJsonMissingPath('data.subject')
+            ->assertJsonMissingPath('data.description')
+            ->assertJsonMissingPath('data.admin_notes');
 
-        $this->getJson('/api/v1/service-requests/BPS-1607-00000000-XXXX')
+        $this->assertSame(
+            ['ticket_code', 'type', 'status', 'preferred_date'],
+            array_keys((array) $lookup->json('data'))
+        );
+
+        $this->getJson('/api/v1/service-requests/BPS-1607-00000000-XXXXXXXXXX')
             ->assertNotFound();
+    }
+
+    public function test_rate_limiting_protects_ticket_lookup_and_submissions(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.1'])
+                ->getJson('/api/v1/service-requests/BPS-1607-00000000-AAAAAAAAAA')
+                ->assertNotFound();
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.1'])
+            ->getJson('/api/v1/service-requests/BPS-1607-00000000-AAAAAAAAAA')
+            ->assertTooManyRequests()
+            ->assertJsonPath('success', false);
+
+        $validRequestPayload = [
+            'type' => 'permohonan_data',
+            'full_name' => 'Pemohon Uji',
+            'email' => 'uji@example.com',
+            'phone' => '081200000000',
+            'subject' => 'Uji Rate Limit',
+            'description' => 'Pengujian pembatasan spam.',
+        ];
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.2'])
+                ->postJson('/api/v1/service-requests', $validRequestPayload)
+                ->assertCreated();
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.2'])
+            ->postJson('/api/v1/service-requests', $validRequestPayload)
+            ->assertTooManyRequests()
+            ->assertJsonPath('success', false);
+
+        $validSurveyPayload = [
+            'service_used' => 'Tabel Indikator Strategis',
+            'rating_overall' => 5,
+            'rating_data_quality' => 5,
+            'rating_service_speed' => 5,
+            'rating_ease_of_access' => 5,
+        ];
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.3'])
+                ->postJson('/api/v1/surveys', $validSurveyPayload)
+                ->assertCreated();
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.3'])
+            ->postJson('/api/v1/surveys', $validSurveyPayload)
+            ->assertTooManyRequests()
+            ->assertJsonPath('success', false);
     }
 
     public function test_survey_store_validation_and_summary(): void

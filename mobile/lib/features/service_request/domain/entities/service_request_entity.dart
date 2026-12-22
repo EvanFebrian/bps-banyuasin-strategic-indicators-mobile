@@ -51,30 +51,14 @@ class ServiceRequestRecord extends Equatable {
   const ServiceRequestRecord({
     required this.ticketCode,
     required this.type,
-    required this.fullName,
-    required this.email,
-    required this.phone,
-    this.institution,
-    required this.subject,
-    required this.description,
-    this.preferredDate,
     required this.status,
-    this.adminNotes,
-    this.createdAt,
+    this.preferredDate,
   });
 
   final String ticketCode;
   final String type;
-  final String fullName;
-  final String email;
-  final String phone;
-  final String? institution;
-  final String subject;
-  final String description;
-  final String? preferredDate;
   final String status;
-  final String? adminNotes;
-  final String? createdAt;
+  final String? preferredDate;
 
   String get typeLabel =>
       type == 'audiensi' ? 'Audiensi' : 'Permohonan Data';
@@ -97,16 +81,8 @@ class ServiceRequestRecord extends Equatable {
     return ServiceRequestRecord(
       ticketCode: json['ticket_code']?.toString() ?? '',
       type: json['type']?.toString() ?? 'permohonan_data',
-      fullName: json['full_name']?.toString() ?? '',
-      email: json['email']?.toString() ?? '',
-      phone: json['phone']?.toString() ?? '',
-      institution: json['institution']?.toString(),
-      subject: json['subject']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
-      preferredDate: json['preferred_date']?.toString(),
       status: json['status']?.toString() ?? 'pending',
-      adminNotes: json['admin_notes']?.toString(),
-      createdAt: json['created_at']?.toString(),
+      preferredDate: json['preferred_date']?.toString(),
     );
   }
 
@@ -114,15 +90,7 @@ class ServiceRequestRecord extends Equatable {
   List<Object?> get props => [
         ticketCode,
         type,
-        fullName,
-        email,
-        phone,
-        institution,
-        subject,
-        description,
-        preferredDate,
         status,
-        adminNotes,
-        createdAt,
+        preferredDate,
       ];
 }

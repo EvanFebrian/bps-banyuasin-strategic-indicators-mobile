@@ -329,6 +329,7 @@ class BpsApiService
 
             return is_array($json) ? $json : [];
         } catch (Throwable) {
+            // Jangan log $url atau pesan exception mentah karena URL Web API BPS memuat /key/{apiKey}.
             return [];
         }
     }

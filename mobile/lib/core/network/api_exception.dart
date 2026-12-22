@@ -53,6 +53,13 @@ class ApiException implements Exception {
             statusCode: statusCode,
           );
         }
+        if (statusCode == 429) {
+          return ApiException(
+            message: serverMessage ??
+                'Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi.',
+            statusCode: statusCode,
+          );
+        }
         if (statusCode == 422) {
           final firstError = fieldErrors?.values.expand((e) => e).firstOrNull;
           return ApiException(

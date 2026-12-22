@@ -14,7 +14,7 @@ Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (
    - Bagian **Grafik & Interpretasi** menampilkan grafik visualisasi di bagian atas dan panduan interpretasi data tepat di bawahnya dalam satu halaman: definisi indikator, panduan satuan & struktur tabel, contoh interpretasi angka Banyuasin, sorotan tren utama, dan catatan konsep/metodologi BPS.
 2. **Berita & BRS**: Daftar Berita Resmi Statistik dan kegiatan, pencarian, halaman detail, dan tautan sumber resmi ke `banyuasinkab.bps.go.id`.
 3. **Publikasi Statistik**: Katalog publikasi (nomor katalog, nomor publikasi, ISSN, tanggal rilis, ukuran berkas), abstraksi, dan tombol buka/unduh PDF.
-4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket otomatis (`BPS-1607-YYYYMMDD-XXXX`), dan fitur cek status tiket.
+4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket acak otomatis (`BPS-1607-YYYYMMDD-XXXXXXXXXX`), pembatasan laju (*rate limit*), dan cek status tiket tanpa menampilkan data pribadi pemohon.
 5. **Survei Kepuasan Konsumen**: Ringkasan indeks kepuasan pengguna dan form penilaian bintang skala 1–5.
 
 ---

@@ -329,7 +329,7 @@ class _ServiceRequestPageState extends State<ServiceRequestPage> {
                   controller: _ticketLookupCtrl,
                   textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(
-                    hintText: 'BPS-1607-20261222-XXXX',
+                    hintText: 'BPS-1607-20261222-XXXXXXXXXX',
                   ),
                 ),
               ),
@@ -463,8 +463,11 @@ class _TicketStatusBox extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text('Layanan: ${record.typeLabel}'),
-          Text('Pemohon: ${record.fullName}'),
-          Text('Subjek: ${record.subject}'),
+          if (record.preferredDate != null &&
+              record.preferredDate!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text('Tanggal Audiensi: ${record.preferredDate}'),
+          ],
           const SizedBox(height: 6),
           Chip(
             label: Text(
@@ -474,13 +477,6 @@ class _TicketStatusBox extends StatelessWidget {
             backgroundColor: AppTheme.accentOrange.withValues(alpha: 0.14),
             side: BorderSide.none,
           ),
-          if (record.adminNotes != null && record.adminNotes!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Catatan Petugas: ${record.adminNotes}',
-              style: TextStyle(fontSize: 12, color: Colors.blueGrey.shade700),
-            ),
-          ],
         ],
       ),
     );

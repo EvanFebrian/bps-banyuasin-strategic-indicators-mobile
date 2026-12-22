@@ -30,7 +30,7 @@ class ServiceRequestController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Permohonan berhasil dikirim.',
-            'data' => $record,
+            'data' => $this->toPublicPayload($record),
             'meta' => [
                 'source' => 'database',
                 'domain' => $this->bpsService->domain(),
@@ -59,12 +59,25 @@ class ServiceRequestController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Status tiket ditemukan.',
-            'data' => $record,
+            'data' => $this->toPublicPayload($record),
             'meta' => [
                 'source' => 'database',
                 'domain' => $this->bpsService->domain(),
             ],
         ]);
+    }
+
+    /**
+     * @return array{ticket_code: string, type: string, status: string, preferred_date: ?string}
+     */
+    private function toPublicPayload(ServiceRequest $record): array
+    {
+        return [
+            'ticket_code' => $record->ticket_code,
+            'type' => $record->type,
+            'status' => $record->status,
+            'preferred_date' => $record->preferred_date?->format('Y-m-d'),
+        ];
     }
 
     private function generateUniqueTicketCode(): string
@@ -73,7 +86,7 @@ class ServiceRequestController extends Controller
         $date = now()->format('Ymd');
 
         do {
-            $suffix = strtoupper(Str::random(4));
+            $suffix = strtoupper(Str::random(10));
             $code = "BPS-{$domain}-{$date}-{$suffix}";
         } while (ServiceRequest::query()->where('ticket_code', $code)->exists());
 

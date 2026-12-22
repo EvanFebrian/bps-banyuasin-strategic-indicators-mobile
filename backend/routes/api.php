@@ -21,9 +21,12 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/publications', [PublicationController::class, 'index']);
     Route::get('/publications/{id}', [PublicationController::class, 'show']);
 
-    Route::post('/service-requests', [ServiceRequestController::class, 'store']);
-    Route::get('/service-requests/{ticketCode}', [ServiceRequestController::class, 'show']);
+    Route::post('/service-requests', [ServiceRequestController::class, 'store'])
+        ->middleware('throttle:service-request-submit');
+    Route::get('/service-requests/{ticketCode}', [ServiceRequestController::class, 'show'])
+        ->middleware('throttle:ticket-lookup');
 
-    Route::post('/surveys', [SurveyController::class, 'store']);
+    Route::post('/surveys', [SurveyController::class, 'store'])
+        ->middleware('throttle:survey-submit');
     Route::get('/surveys/summary', [SurveyController::class, 'summary']);
 });
