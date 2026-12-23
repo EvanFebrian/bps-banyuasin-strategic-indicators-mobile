@@ -105,6 +105,9 @@ class IndicatorsRepositoryImpl implements IndicatorsRepository {
   bool isBookmarked(String tableId) => cacheService.isSavedBookmark(tableId);
 
   @override
+  Set<String> getBookmarkedIds() => cacheService.getBookmarks();
+
+  @override
   Future<bool> toggleBookmark(String tableId) =>
       cacheService.toggleBookmark(tableId);
 }

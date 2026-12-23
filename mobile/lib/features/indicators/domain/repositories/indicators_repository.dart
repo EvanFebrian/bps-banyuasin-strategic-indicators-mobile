@@ -18,5 +18,6 @@ abstract class IndicatorsRepository {
   });
   Future<IndicatorsResult<StatTableDetail>> getTableDetail(String id);
   bool isBookmarked(String tableId);
+  Set<String> getBookmarkedIds();
   Future<bool> toggleBookmark(String tableId);
 }

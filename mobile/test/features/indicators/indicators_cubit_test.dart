@@ -39,6 +39,7 @@ void main() {
 
   setUp(() {
     repository = MockIndicatorsRepository();
+    when(() => repository.getBookmarkedIds()).thenReturn(const <String>{});
   });
 
   blocTest<IndicatorsCubit, IndicatorsState>(
@@ -80,6 +81,42 @@ void main() {
       const IndicatorsState(
         status: IndicatorsStatus.failure,
         errorMessage: 'Server tidak merespons.',
+      ),
+    ],
+  );
+
+  blocTest<IndicatorsCubit, IndicatorsState>(
+    'selectCategory Tersimpan filters tables to bookmarked ids',
+    build: () {
+      const otherTable = StatTableSummary(
+        id: 'ipm-banyuasin',
+        title: 'IPM Kabupaten Banyuasin',
+        category: 'Sosial',
+        unit: 'Poin',
+        period: '2021-2025',
+        updatedAt: '2026-05-20',
+        source: 'BPS Kabupaten Banyuasin',
+      );
+      when(() => repository.getBookmarkedIds())
+          .thenReturn(const {'penduduk-kecamatan'});
+      when(() => repository.getTables(
+            category: 'Semua',
+            keyword: '',
+          )).thenAnswer(
+        (_) async => IndicatorsResult(
+          data: [sampleTables[0], otherTable],
+        ),
+      );
+      return IndicatorsCubit(repository);
+    },
+    act: (cubit) => cubit.selectCategory('Tersimpan'),
+    expect: () => [
+      const IndicatorsState(selectedCategory: 'Tersimpan'),
+      const IndicatorsState(
+        status: IndicatorsStatus.success,
+        selectedCategory: 'Tersimpan',
+        tables: sampleTables,
+        bookmarkedIds: {'penduduk-kecamatan'},
       ),
     ],
   );

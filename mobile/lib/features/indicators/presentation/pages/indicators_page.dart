@@ -115,10 +115,14 @@ class _IndicatorsPageState extends State<IndicatorsPage> {
                   child: Row(
                     children: IndicatorsState.categories.map((cat) {
                       final selected = state.selectedCategory == cat;
+                      final label = cat == 'Tersimpan' &&
+                              state.bookmarkedIds.isNotEmpty
+                          ? 'Tersimpan (${state.bookmarkedIds.length})'
+                          : cat;
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text(cat),
+                          label: Text(label),
                           selected: selected,
                           onSelected: (_) =>
                               context.read<IndicatorsCubit>().selectCategory(cat),
@@ -144,7 +148,13 @@ class _IndicatorsPageState extends State<IndicatorsPage> {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _TableSummaryCard(
                         table: table,
-                        onTap: () => context.push('/indicators/tables/${table.id}'),
+                        isBookmarked: state.bookmarkedIds.contains(table.id),
+                        onTap: () async {
+                          await context.push('/indicators/tables/${table.id}');
+                          if (context.mounted) {
+                            context.read<IndicatorsCubit>().refreshBookmarks();
+                          }
+                        },
                       ),
                     ),
                   ),
@@ -376,10 +386,12 @@ class _KpiCard extends StatelessWidget {
 class _TableSummaryCard extends StatelessWidget {
   const _TableSummaryCard({
     required this.table,
+    required this.isBookmarked,
     required this.onTap,
   });
 
   final StatTableSummary table;
+  final bool isBookmarked;
   final VoidCallback onTap;
 
   @override
@@ -428,6 +440,14 @@ class _TableSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (isBookmarked) ...[
+                const Icon(
+                  Icons.bookmark_rounded,
+                  size: 18,
+                  color: AppTheme.accentOrange,
+                ),
+                const SizedBox(width: 4),
+              ],
               const Icon(
                 Icons.chevron_right_rounded,
                 color: Colors.blueGrey,
