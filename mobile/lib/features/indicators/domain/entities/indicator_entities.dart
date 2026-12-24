@@ -294,6 +294,46 @@ class StatTableDetail extends Equatable {
         if (interpretation != null) 'interpretation': interpretation!.toJson(),
       };
 
+  String toCsvString() {
+    String escapeCell(String value) {
+      if (value.contains(',') ||
+          value.contains('"') ||
+          value.contains('\n') ||
+          value.contains('\r')) {
+        return '"${value.replaceAll('"', '""')}"';
+      }
+      return value;
+    }
+
+    final buffer = StringBuffer();
+    if (columns.isNotEmpty) {
+      buffer.writeln(columns.map(escapeCell).join(','));
+    }
+    for (final row in rows) {
+      buffer.writeln(row.map(escapeCell).join(','));
+    }
+    return buffer.toString().trimRight();
+  }
+
+  String toSummaryText() {
+    final buffer = StringBuffer()
+      ..writeln(title)
+      ..writeln('Kategori: $category')
+      ..writeln('Periode: $period')
+      ..writeln('Satuan: $unit');
+    final example = interpretation?.exampleReading ?? '';
+    if (example.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln('Contoh Interpretasi:')
+        ..writeln(example);
+    }
+    buffer
+      ..writeln()
+      ..write('Sumber: $source');
+    return buffer.toString();
+  }
+
   @override
   List<Object?> get props => [
         id,

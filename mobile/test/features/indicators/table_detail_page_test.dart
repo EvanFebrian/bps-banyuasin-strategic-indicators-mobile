@@ -75,6 +75,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.copy_all_rounded), findsOneWidget);
     expect(find.text('Tabel'), findsOneWidget);
     expect(find.text('Grafik & Interpretasi'), findsOneWidget);
     expect(find.text('Cara Baca'), findsNothing);
@@ -127,5 +128,17 @@ void main() {
       find.text('Menembus kategori Tinggi sejak 2023.'),
       findsOneWidget,
     );
+  });
+
+  test('toCsvString and toSummaryText format table content cleanly', () {
+    final csv = sampleTable.toCsvString();
+    expect(csv, contains('Komponen,2024,2025'));
+    expect(csv, contains('IPM Banyuasin,"70,84","71,48"'));
+
+    final summary = sampleTable.toSummaryText();
+    expect(summary, contains('Indeks Pembangunan Manusia'));
+    expect(summary, contains('Kategori: Sosial'));
+    expect(summary, contains('Contoh Interpretasi:'));
+    expect(summary, contains('Sumber: BPS Kabupaten Banyuasin'));
   });
 }

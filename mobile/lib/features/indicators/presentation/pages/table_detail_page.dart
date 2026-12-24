@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -19,6 +20,55 @@ class TableDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Detail Tabel Statistik'),
         actions: [
+          BlocBuilder<TableDetailCubit, TableDetailState>(
+            builder: (context, state) {
+              final table = state.table;
+              if (table == null) return const SizedBox.shrink();
+              return PopupMenuButton<String>(
+                tooltip: 'Salin data tabel',
+                icon: const Icon(Icons.copy_all_rounded),
+                onSelected: (value) async {
+                  final isCsv = value == 'csv';
+                  final content =
+                      isCsv ? table.toCsvString() : table.toSummaryText();
+                  await Clipboard.setData(ClipboardData(text: content));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isCsv
+                              ? 'Data tabel (CSV) berhasil disalin ke papan klip.'
+                              : 'Ringkasan indikator berhasil disalin ke papan klip.',
+                        ),
+                      ),
+                    );
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(
+                    value: 'csv',
+                    child: Row(
+                      children: [
+                        Icon(Icons.table_rows_outlined, size: 18),
+                        SizedBox(width: 8),
+                        Text('Salin Tabel (Format CSV)'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'summary',
+                    child: Row(
+                      children: [
+                        Icon(Icons.summarize_outlined, size: 18),
+                        SizedBox(width: 8),
+                        Text('Salin Ringkasan Indikator'),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
           BlocBuilder<TableDetailCubit, TableDetailState>(
             builder: (context, state) {
               if (state.table == null) return const SizedBox.shrink();
