@@ -19,6 +19,7 @@ class LocalCacheService {
 
   static const String _cachePrefix = 'cache_';
   static const String _bookmarksKey = 'bookmarked_tables';
+  static const String _ticketHistoryKey = 'recent_service_tickets';
 
   Future<void> saveJson(String key, dynamic data) async {
     final payload = jsonEncode({
@@ -64,5 +65,24 @@ class LocalCacheService {
     }
     await _prefs.setStringList(_bookmarksKey, bookmarks.toList()..sort());
     return isNowSaved;
+  }
+
+  List<String> getRecentTickets() {
+    return List<String>.from(
+      _prefs.getStringList(_ticketHistoryKey) ?? const <String>[],
+    );
+  }
+
+  Future<List<String>> saveRecentTicket(String ticketCode) async {
+    final normalized = ticketCode.trim().toUpperCase();
+    if (normalized.isEmpty) {
+      return getRecentTickets();
+    }
+    final updated = getRecentTickets()
+      ..removeWhere((code) => code == normalized)
+      ..insert(0, normalized);
+    final trimmed = updated.take(10).toList();
+    await _prefs.setStringList(_ticketHistoryKey, trimmed);
+    return trimmed;
   }
 }

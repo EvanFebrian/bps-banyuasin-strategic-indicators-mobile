@@ -1,10 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bps_banyuasin_mobile/core/network/api_exception.dart';
+import 'package:bps_banyuasin_mobile/core/storage/local_cache_service.dart';
 import 'package:bps_banyuasin_mobile/features/service_request/domain/entities/service_request_entity.dart';
 import 'package:bps_banyuasin_mobile/features/service_request/domain/repositories/service_request_repository.dart';
 import 'package:bps_banyuasin_mobile/features/service_request/presentation/cubit/service_request_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockServiceRequestRepository extends Mock
     implements ServiceRequestRepository {}
@@ -86,4 +88,19 @@ void main() {
       ),
     ],
   );
+
+  test('submit persists ticket code into recentTickets cache', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final cache = LocalCacheService(prefs);
+    when(() => repository.submitRequest(sampleInput))
+        .thenAnswer((_) async => sampleRecord);
+
+    final cubit = ServiceRequestCubit(repository, cacheService: cache);
+    await cubit.submit(sampleInput);
+
+    expect(cubit.state.recentTickets, ['BPS-1607-20261222-A1B2C3D4E5']);
+    expect(cache.getRecentTickets(), ['BPS-1607-20261222-A1B2C3D4E5']);
+    await cubit.close();
+  });
 }

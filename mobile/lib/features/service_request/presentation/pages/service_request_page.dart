@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -344,6 +345,34 @@ class _ServiceRequestPageState extends State<ServiceRequestPage> {
               ),
             ],
           ),
+          if (state.recentTickets.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Tiket Tersimpan di Perangkat Ini:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: state.recentTickets.map((code) {
+                  return ActionChip(
+                    avatar: const Icon(Icons.history_rounded, size: 16),
+                    label: Text(code, style: const TextStyle(fontSize: 11.5)),
+                    onPressed: () {
+                      _ticketLookupCtrl.text = code;
+                      context.read<ServiceRequestCubit>().lookupTicket(code);
+                    },
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           if (state.lookupStatus == TicketLookupStatus.loading)
             const Padding(
@@ -415,7 +444,21 @@ class _SubmittedCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: record.ticketCode));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Kode tiket berhasil disalin.'),
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: const Text('Salin Kode Tiket'),
+            ),
+            const SizedBox(height: 6),
             Text(
               '${record.typeLabel} • Status: ${record.statusLabel}',
               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),

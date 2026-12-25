@@ -80,7 +80,9 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton<ServiceRequestRepository>(
     () => ServiceRequestRemoteDataSource(sl()),
   );
-  sl.registerFactory<ServiceRequestCubit>(() => ServiceRequestCubit(sl()));
+  sl.registerFactory<ServiceRequestCubit>(
+    () => ServiceRequestCubit(sl(), cacheService: sl()),
+  );
 
   // Satisfaction Survey
   sl.registerLazySingleton<SurveyRepository>(

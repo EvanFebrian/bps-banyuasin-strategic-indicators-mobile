@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/storage/local_cache_service.dart';
 import '../../domain/entities/service_request_entity.dart';
 import '../../domain/repositories/service_request_repository.dart';
 
@@ -17,6 +18,7 @@ class ServiceRequestState extends Equatable {
     this.lookupStatus = TicketLookupStatus.initial,
     this.lookedUpRecord,
     this.lookupError,
+    this.recentTickets = const [],
   });
 
   final ServiceRequestStatus submitStatus;
@@ -25,6 +27,7 @@ class ServiceRequestState extends Equatable {
   final TicketLookupStatus lookupStatus;
   final ServiceRequestRecord? lookedUpRecord;
   final String? lookupError;
+  final List<String> recentTickets;
 
   ServiceRequestState copyWith({
     ServiceRequestStatus? submitStatus,
@@ -34,6 +37,7 @@ class ServiceRequestState extends Equatable {
     TicketLookupStatus? lookupStatus,
     ServiceRequestRecord? lookedUpRecord,
     String? lookupError,
+    List<String>? recentTickets,
   }) {
     return ServiceRequestState(
       submitStatus: submitStatus ?? this.submitStatus,
@@ -43,6 +47,7 @@ class ServiceRequestState extends Equatable {
       lookupStatus: lookupStatus ?? this.lookupStatus,
       lookedUpRecord: lookedUpRecord ?? this.lookedUpRecord,
       lookupError: lookupError,
+      recentTickets: recentTickets ?? this.recentTickets,
     );
   }
 
@@ -54,13 +59,21 @@ class ServiceRequestState extends Equatable {
         lookupStatus,
         lookedUpRecord,
         lookupError,
+        recentTickets,
       ];
 }
 
 class ServiceRequestCubit extends Cubit<ServiceRequestState> {
-  ServiceRequestCubit(this._repository) : super(const ServiceRequestState());
+  ServiceRequestCubit(this._repository, {LocalCacheService? cacheService})
+      : _cacheService = cacheService,
+        super(
+          ServiceRequestState(
+            recentTickets: cacheService?.getRecentTickets() ?? const [],
+          ),
+        );
 
   final ServiceRequestRepository _repository;
+  final LocalCacheService? _cacheService;
 
   Future<void> submit(ServiceRequestInput input) async {
     emit(state.copyWith(
@@ -69,9 +82,14 @@ class ServiceRequestCubit extends Cubit<ServiceRequestState> {
     ));
     try {
       final record = await _repository.submitRequest(input);
+      final updatedTickets =
+          _cacheService != null && record.ticketCode.isNotEmpty
+              ? await _cacheService.saveRecentTicket(record.ticketCode)
+              : state.recentTickets;
       emit(state.copyWith(
         submitStatus: ServiceRequestStatus.submitted,
         submittedRecord: record,
+        recentTickets: updatedTickets,
       ));
     } on ApiException catch (e) {
       emit(state.copyWith(
@@ -95,9 +113,14 @@ class ServiceRequestCubit extends Cubit<ServiceRequestState> {
     ));
     try {
       final record = await _repository.lookupByTicket(code);
+      final updatedTickets =
+          _cacheService != null && record.ticketCode.isNotEmpty
+              ? await _cacheService.saveRecentTicket(record.ticketCode)
+              : state.recentTickets;
       emit(state.copyWith(
         lookupStatus: TicketLookupStatus.found,
         lookedUpRecord: record,
+        recentTickets: updatedTickets,
       ));
     } on ApiException catch (e) {
       emit(state.copyWith(
