@@ -17,10 +17,12 @@ class NewsController extends Controller
     {
         $page = max(1, (int) $request->query('page', 1));
         $keyword = $request->query('keyword');
+        $category = $request->query('category');
 
         $items = $this->bpsService->getNews(
             $page,
-            is_string($keyword) ? $keyword : null
+            is_string($keyword) ? $keyword : null,
+            is_string($category) ? $category : null
         );
 
         return response()->json([

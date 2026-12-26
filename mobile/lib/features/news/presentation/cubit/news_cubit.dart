@@ -12,6 +12,7 @@ class NewsState extends Equatable {
     this.status = NewsStatus.initial,
     this.items = const [],
     this.searchQuery = '',
+    this.selectedCategory = 'Semua',
     this.fromCache = false,
     this.errorMessage,
   });
@@ -19,13 +20,22 @@ class NewsState extends Equatable {
   final NewsStatus status;
   final List<NewsItem> items;
   final String searchQuery;
+  final String selectedCategory;
   final bool fromCache;
   final String? errorMessage;
+
+  static const List<String> categories = [
+    'Semua',
+    'Berita Resmi Statistik',
+    'Kegiatan',
+    'Informasi Layanan',
+  ];
 
   NewsState copyWith({
     NewsStatus? status,
     List<NewsItem>? items,
     String? searchQuery,
+    String? selectedCategory,
     bool? fromCache,
     String? errorMessage,
   }) {
@@ -33,13 +43,21 @@ class NewsState extends Equatable {
       status: status ?? this.status,
       items: items ?? this.items,
       searchQuery: searchQuery ?? this.searchQuery,
+      selectedCategory: selectedCategory ?? this.selectedCategory,
       fromCache: fromCache ?? this.fromCache,
       errorMessage: errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [status, items, searchQuery, fromCache, errorMessage];
+  List<Object?> get props => [
+        status,
+        items,
+        searchQuery,
+        selectedCategory,
+        fromCache,
+        errorMessage,
+      ];
 }
 
 class NewsCubit extends Cubit<NewsState> {
@@ -47,11 +65,19 @@ class NewsCubit extends Cubit<NewsState> {
 
   final NewsRepository _repository;
 
-  Future<void> loadNews({String? keyword}) async {
+  Future<void> loadNews({String? keyword, String? category}) async {
     final query = keyword ?? state.searchQuery;
-    emit(state.copyWith(status: NewsStatus.loading, searchQuery: query));
+    final selectedCat = category ?? state.selectedCategory;
+    emit(state.copyWith(
+      status: NewsStatus.loading,
+      searchQuery: query,
+      selectedCategory: selectedCat,
+    ));
     try {
-      final res = await _repository.getNews(keyword: query);
+      final res = await _repository.getNews(
+        keyword: query,
+        category: selectedCat,
+      );
       emit(state.copyWith(
         status: NewsStatus.success,
         items: res.data,
@@ -68,6 +94,10 @@ class NewsCubit extends Cubit<NewsState> {
         errorMessage: 'Gagal memuat daftar berita.',
       ));
     }
+  }
+
+  Future<void> selectCategory(String category) async {
+    await loadNews(category: category);
   }
 }
 

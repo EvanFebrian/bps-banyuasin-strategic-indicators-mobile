@@ -15,10 +15,19 @@ class NewsRepositoryImpl implements NewsRepository {
   static const String _cacheKey = 'bps_news_list';
 
   @override
-  Future<NewsResult<List<NewsItem>>> getNews({String? keyword}) async {
-    final isUnfiltered = keyword == null || keyword.trim().isEmpty;
+  Future<NewsResult<List<NewsItem>>> getNews({
+    String? keyword,
+    String? category,
+  }) async {
+    final hasKeyword = keyword != null && keyword.trim().isNotEmpty;
+    final hasCategory =
+        category != null && category.isNotEmpty && category != 'Semua';
+    final isUnfiltered = !hasKeyword && !hasCategory;
     try {
-      final items = await remoteDataSource.fetchNews(keyword: keyword);
+      final items = await remoteDataSource.fetchNews(
+        keyword: keyword,
+        category: category,
+      );
       if (isUnfiltered) {
         await cacheService.saveJson(
           _cacheKey,
@@ -33,7 +42,12 @@ class NewsRepositoryImpl implements NewsRepository {
             .whereType<Map<String, dynamic>>()
             .map(NewsItem.fromJson)
             .toList();
-        if (!isUnfiltered) {
+        if (hasCategory) {
+          items = items
+              .where((n) => n.category.toLowerCase() == category.toLowerCase())
+              .toList();
+        }
+        if (hasKeyword) {
           final q = keyword.trim().toLowerCase();
           items = items
               .where((n) =>

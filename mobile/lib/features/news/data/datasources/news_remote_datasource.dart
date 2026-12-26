@@ -7,10 +7,16 @@ class NewsRemoteDataSource {
 
   final ApiClient _apiClient;
 
-  Future<List<NewsItem>> fetchNews({String? keyword}) async {
+  Future<List<NewsItem>> fetchNews({
+    String? keyword,
+    String? category,
+  }) async {
     final params = <String, dynamic>{};
     if (keyword != null && keyword.trim().isNotEmpty) {
       params['keyword'] = keyword.trim();
+    }
+    if (category != null && category.isNotEmpty && category != 'Semua') {
+      params['category'] = category;
     }
     final json = await _apiClient.get('/news', queryParameters: params);
     final raw = json['data'] as List<dynamic>? ?? const [];

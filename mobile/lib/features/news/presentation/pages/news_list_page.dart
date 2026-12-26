@@ -52,31 +52,54 @@ class _NewsListPageState extends State<NewsListPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                child: TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (value) =>
-                      context.read<NewsCubit>().loadNews(keyword: value),
-                  onChanged: (value) {
-                    if (value.isEmpty) {
-                      context.read<NewsCubit>().loadNews(keyword: '');
-                    }
-                    setState(() {});
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Cari berita atau rilis statistik...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              context.read<NewsCubit>().loadNews(keyword: '');
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.clear_rounded),
-                          )
-                        : null,
-                  ),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (value) =>
+                          context.read<NewsCubit>().loadNews(keyword: value),
+                      onChanged: (value) {
+                        if (value.isEmpty) {
+                          context.read<NewsCubit>().loadNews(keyword: '');
+                        }
+                        setState(() {});
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Cari berita atau rilis statistik...',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  context
+                                      .read<NewsCubit>()
+                                      .loadNews(keyword: '');
+                                  setState(() {});
+                                },
+                                icon: const Icon(Icons.clear_rounded),
+                              )
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: NewsState.categories.map((cat) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(cat),
+                              selected: state.selectedCategory == cat,
+                              onSelected: (_) =>
+                                  context.read<NewsCubit>().selectCategory(cat),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(

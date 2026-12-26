@@ -27,37 +27,46 @@ class BpsApiService
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function getNews(int $page = 1, ?string $keyword = null): array
+    public function getNews(int $page = 1, ?string $keyword = null, ?string $category = null): array
     {
         if ($this->shouldUseMock()) {
-            return $this->filterByKeyword(BpsMockData::news(), $keyword, ['title', 'summary', 'category']);
+            $items = BpsMockData::news();
+        } else {
+            $cacheKey = sprintf('bps:%s:news:p%d:q%s', $this->domain(), $page, md5((string) $keyword));
+
+            $items = Cache::remember($cacheKey, $this->cacheTtl(), function () use ($page, $keyword): array {
+                $payload = $this->requestBps('list/model/news', [
+                    'domain' => $this->domain(),
+                    'lang' => 'ind',
+                    'page' => $page,
+                    'keyword' => $keyword,
+                ]);
+
+                $rows = $this->extractListRows($payload);
+                if ($rows === []) {
+                    return $this->filterByKeyword(BpsMockData::news(), $keyword, ['title', 'summary', 'category']);
+                }
+
+                return array_map(fn (array $item): array => [
+                    'id' => (string) ($item['news_id'] ?? $item['id'] ?? ''),
+                    'title' => (string) ($item['title'] ?? ''),
+                    'category' => (string) ($item['newscat_name'] ?? 'Berita'),
+                    'release_date' => (string) ($item['rl_date'] ?? ''),
+                    'summary' => Str::limit(strip_tags((string) ($item['news'] ?? '')), 180),
+                    'content' => strip_tags((string) ($item['news'] ?? '')),
+                    'source_url' => (string) ($item['link'] ?? 'https://banyuasinkab.bps.go.id/'),
+                ], $rows);
+            });
         }
 
-        $cacheKey = sprintf('bps:%s:news:p%d:q%s', $this->domain(), $page, md5((string) $keyword));
+        if ($category !== null && $category !== '' && strtolower($category) !== 'semua') {
+            $items = array_values(array_filter(
+                $items,
+                fn (array $item): bool => strcasecmp((string) ($item['category'] ?? ''), $category) === 0
+            ));
+        }
 
-        return Cache::remember($cacheKey, $this->cacheTtl(), function () use ($page, $keyword): array {
-            $payload = $this->requestBps('list/model/news', [
-                'domain' => $this->domain(),
-                'lang' => 'ind',
-                'page' => $page,
-                'keyword' => $keyword,
-            ]);
-
-            $rows = $this->extractListRows($payload);
-            if ($rows === []) {
-                return $this->filterByKeyword(BpsMockData::news(), $keyword, ['title', 'summary', 'category']);
-            }
-
-            return array_map(fn (array $item): array => [
-                'id' => (string) ($item['news_id'] ?? $item['id'] ?? ''),
-                'title' => (string) ($item['title'] ?? ''),
-                'category' => (string) ($item['newscat_name'] ?? 'Berita'),
-                'release_date' => (string) ($item['rl_date'] ?? ''),
-                'summary' => Str::limit(strip_tags((string) ($item['news'] ?? '')), 180),
-                'content' => strip_tags((string) ($item['news'] ?? '')),
-                'source_url' => (string) ($item['link'] ?? 'https://banyuasinkab.bps.go.id/'),
-            ], $rows);
-        });
+        return $this->filterByKeyword($items, $keyword, ['title', 'summary', 'category']);
     }
 
     /**

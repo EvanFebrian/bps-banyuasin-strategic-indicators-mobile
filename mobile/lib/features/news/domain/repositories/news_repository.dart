@@ -8,6 +8,9 @@ class NewsResult<T> {
 }
 
 abstract class NewsRepository {
-  Future<NewsResult<List<NewsItem>>> getNews({String? keyword});
+  Future<NewsResult<List<NewsItem>>> getNews({
+    String? keyword,
+    String? category,
+  });
   Future<NewsResult<NewsItem>> getNewsDetail(String id);
 }

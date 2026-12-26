@@ -59,7 +59,10 @@ void main() {
     when(() => indicatorsRepo.getBookmarkedIds()).thenReturn(const <String>{});
 
     final newsRepo = MockNewsRepository();
-    when(() => newsRepo.getNews(keyword: any(named: 'keyword'))).thenAnswer(
+    when(() => newsRepo.getNews(
+          keyword: any(named: 'keyword'),
+          category: any(named: 'category'),
+        )).thenAnswer(
       (_) async => const NewsResult(data: []),
     );
 

@@ -64,6 +64,11 @@ class BpsApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonCount(6, 'data');
 
+        $this->getJson('/api/v1/news?category=Kegiatan')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonCount(1, 'data');
+
         $this->getJson('/api/v1/news/brs-ipm-banyuasin-2025')
             ->assertOk()
             ->assertJsonPath('data.id', 'brs-ipm-banyuasin-2025');
