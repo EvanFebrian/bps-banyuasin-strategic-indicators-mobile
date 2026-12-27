@@ -25,6 +25,14 @@ class PublicationItem extends Equatable {
   final String coverUrl;
   final String pdfUrl;
 
+  String get releaseYear =>
+      RegExp(r'\b(20\d{2})\b').firstMatch(releaseDate)?.group(1) ?? '';
+
+  String toCitationText() {
+    final year = releaseYear.isNotEmpty ? releaseYear : 'n.d.';
+    return 'Badan Pusat Statistik Kabupaten Banyuasin. ($year). $title (No. Katalog: $catalogNo). Banyuasin: BPS Kabupaten Banyuasin.';
+  }
+
   factory PublicationItem.fromJson(Map<String, dynamic> json) {
     return PublicationItem(
       id: json['id']?.toString() ?? '',

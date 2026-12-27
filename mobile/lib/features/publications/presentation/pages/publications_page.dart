@@ -55,36 +55,61 @@ class _PublicationsPageState extends State<PublicationsPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                child: TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (value) => context
-                      .read<PublicationsCubit>()
-                      .loadPublications(keyword: value),
-                  onChanged: (value) {
-                    if (value.isEmpty) {
-                      context
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (value) => context
                           .read<PublicationsCubit>()
-                          .loadPublications(keyword: '');
-                    }
-                    setState(() {});
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Cari publikasi (mis. Dalam Angka, PDRB)...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              context
-                                  .read<PublicationsCubit>()
-                                  .loadPublications(keyword: '');
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.clear_rounded),
-                          )
-                        : null,
-                  ),
+                          .loadPublications(keyword: value),
+                      onChanged: (value) {
+                        if (value.isEmpty) {
+                          context
+                              .read<PublicationsCubit>()
+                              .loadPublications(keyword: '');
+                        }
+                        setState(() {});
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Cari publikasi (mis. Dalam Angka, PDRB)...',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  context
+                                      .read<PublicationsCubit>()
+                                      .loadPublications(keyword: '');
+                                  setState(() {});
+                                },
+                                icon: const Icon(Icons.clear_rounded),
+                              )
+                            : null,
+                      ),
+                    ),
+                    if (state.availableYears.length > 1) ...[
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: state.availableYears.map((year) {
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(year),
+                                selected: state.selectedYear == year,
+                                onSelected: (_) => context
+                                    .read<PublicationsCubit>()
+                                    .selectYear(year),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               Expanded(

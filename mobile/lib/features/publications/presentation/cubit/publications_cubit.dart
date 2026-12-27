@@ -10,36 +10,62 @@ enum PublicationsStatus { initial, loading, success, failure }
 class PublicationsState extends Equatable {
   const PublicationsState({
     this.status = PublicationsStatus.initial,
+    this.allItems = const [],
     this.items = const [],
     this.searchQuery = '',
+    this.selectedYear = 'Semua',
     this.fromCache = false,
     this.errorMessage,
   });
 
   final PublicationsStatus status;
+  final List<PublicationItem> allItems;
   final List<PublicationItem> items;
   final String searchQuery;
+  final String selectedYear;
   final bool fromCache;
   final String? errorMessage;
 
+  List<String> get availableYears {
+    final years = allItems
+        .map((item) => item.releaseYear)
+        .where((y) => y.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
+    return ['Semua', ...years];
+  }
+
   PublicationsState copyWith({
     PublicationsStatus? status,
+    List<PublicationItem>? allItems,
     List<PublicationItem>? items,
     String? searchQuery,
+    String? selectedYear,
     bool? fromCache,
     String? errorMessage,
   }) {
     return PublicationsState(
       status: status ?? this.status,
+      allItems: allItems ?? this.allItems,
       items: items ?? this.items,
       searchQuery: searchQuery ?? this.searchQuery,
+      selectedYear: selectedYear ?? this.selectedYear,
       fromCache: fromCache ?? this.fromCache,
       errorMessage: errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [status, items, searchQuery, fromCache, errorMessage];
+  List<Object?> get props => [
+        status,
+        allItems,
+        items,
+        searchQuery,
+        selectedYear,
+        fromCache,
+        errorMessage,
+      ];
 }
 
 class PublicationsCubit extends Cubit<PublicationsState> {
@@ -52,9 +78,11 @@ class PublicationsCubit extends Cubit<PublicationsState> {
     emit(state.copyWith(status: PublicationsStatus.loading, searchQuery: query));
     try {
       final res = await _repository.getPublications(keyword: query);
+      final filtered = _filterByYear(res.data, state.selectedYear);
       emit(state.copyWith(
         status: PublicationsStatus.success,
-        items: res.data,
+        allItems: res.data,
+        items: filtered,
         fromCache: res.fromCache,
       ));
     } on ApiException catch (e) {
@@ -68,6 +96,23 @@ class PublicationsCubit extends Cubit<PublicationsState> {
         errorMessage: 'Gagal memuat katalog publikasi statistik.',
       ));
     }
+  }
+
+  void selectYear(String year) {
+    emit(state.copyWith(
+      selectedYear: year,
+      items: _filterByYear(state.allItems, year),
+    ));
+  }
+
+  List<PublicationItem> _filterByYear(
+    List<PublicationItem> source,
+    String year,
+  ) {
+    if (year == 'Semua' || year.isEmpty) {
+      return source;
+    }
+    return source.where((item) => item.releaseYear == year).toList();
   }
 }
 
