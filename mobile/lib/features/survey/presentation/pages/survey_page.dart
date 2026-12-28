@@ -233,53 +233,130 @@ class _SummaryBanner extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.star_rounded,
-              color: Color(0xFFFFD54F),
-              size: 32,
-            ),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.star_rounded,
+                  color: Color(0xFFFFD54F),
+                  size: 32,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Indeks Kepuasan Pengguna',
+                      style: TextStyle(
+                        color: Color(0xFFE3F2FD),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      total > 0
+                          ? '${avg.toStringAsFixed(2)} / 5.00'
+                          : 'Belum ada data',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Total responden: $total orang',
+                      style: const TextStyle(
+                        color: Color(0xFFBBDEFB),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Indeks Kepuasan Pengguna',
-                  style: TextStyle(
-                    color: Color(0xFFE3F2FD),
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  total > 0 ? '${avg.toStringAsFixed(2)} / 5.00' : 'Belum ada data',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  'Total responden: $total orang',
-                  style: const TextStyle(
-                    color: Color(0xFFBBDEFB),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+          if (total > 0 && summary != null) ...[
+            const SizedBox(height: 14),
+            Divider(color: Colors.white.withValues(alpha: 0.2), height: 1),
+            const SizedBox(height: 12),
+            _AspectScoreBar(
+              label: 'Kualitas & Akurasi Data',
+              score: summary!.avgDataQuality,
             ),
-          ),
+            const SizedBox(height: 8),
+            _AspectScoreBar(
+              label: 'Kecepatan Layanan',
+              score: summary!.avgServiceSpeed,
+            ),
+            const SizedBox(height: 8),
+            _AspectScoreBar(
+              label: 'Kemudahan Akses',
+              score: summary!.avgEaseOfAccess,
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _AspectScoreBar extends StatelessWidget {
+  const _AspectScoreBar({
+    required this.label,
+    required this.score,
+  });
+
+  final String label;
+  final double score;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = (score / 5).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFFE3F2FD),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Text(
+              score.toStringAsFixed(2),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: normalized,
+            minHeight: 6,
+            backgroundColor: Colors.white.withValues(alpha: 0.22),
+            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFD54F)),
+          ),
+        ),
+      ],
     );
   }
 }
