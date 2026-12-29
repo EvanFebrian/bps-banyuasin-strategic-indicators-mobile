@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/about/presentation/pages/about_page.dart';
 import '../../features/indicators/presentation/cubit/indicators_cubit.dart';
 import '../../features/indicators/presentation/cubit/table_detail_cubit.dart';
 import '../../features/indicators/presentation/pages/indicators_page.dart';
@@ -22,6 +23,10 @@ GoRouter createAppRouter() {
   return GoRouter(
     initialLocation: '/indicators',
     routes: [
+      GoRoute(
+        path: '/about',
+        builder: (context, state) => const AboutPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _MainShellScaffold(navigationShell: navigationShell);

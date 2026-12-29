@@ -10,12 +10,13 @@ Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (
 
 1. **Tabel Indikator Strategis *(Fitur Unggulan)***:
    - Ringkasan kartu indikator utama (KPI): Jumlah Penduduk, IPM, Persentase Penduduk Miskin, Laju Pertumbuhan Ekonomi, TPT, dan Inflasi YoY.
-   - Pencarian tabel, filter kategori (`Kependudukan`, `Sosial`, `Ekonomi`), tabel dengan *sticky column* (`data_table_2`), toggle **Tabel ↔ Grafik & Interpretasi**, bookmark, dan *offline cache*.
+   - Pencarian tabel, filter kategori (`Semua`, `Tersimpan`, `Kependudukan`, `Sosial`, `Ekonomi`), tabel dengan *sticky column* (`data_table_2`), toggle **Tabel ↔ Grafik & Interpretasi**, salin format CSV & ringkasan, bookmark, dan *offline cache*.
    - Bagian **Grafik & Interpretasi** menampilkan grafik visualisasi di bagian atas dan panduan interpretasi data tepat di bawahnya dalam satu halaman: definisi indikator, panduan satuan & struktur tabel, contoh interpretasi angka Banyuasin, sorotan tren utama, dan catatan konsep/metodologi BPS.
-2. **Berita & BRS**: Daftar Berita Resmi Statistik dan kegiatan, pencarian, halaman detail, dan tautan sumber resmi ke `banyuasinkab.bps.go.id`.
-3. **Publikasi Statistik**: Katalog publikasi (nomor katalog, nomor publikasi, ISSN, tanggal rilis, ukuran berkas), abstraksi, dan tombol buka/unduh PDF.
-4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket acak otomatis (`BPS-1607-YYYYMMDD-XXXXXXXXXX`), pembatasan laju (*rate limit*), dan cek status tiket tanpa menampilkan data pribadi pemohon.
-5. **Survei Kepuasan Konsumen**: Ringkasan indeks kepuasan pengguna dan form penilaian bintang skala 1–5.
+2. **Berita & BRS**: Daftar Berita Resmi Statistik dan kegiatan, filter kategori, pencarian, halaman detail, dan tautan sumber resmi ke `banyuasinkab.bps.go.id`.
+3. **Publikasi Statistik**: Katalog publikasi (nomor katalog, nomor publikasi, ISSN, tanggal rilis, ukuran berkas), filter tahun rilis, abstraksi, fitur salin sitasi/kutipan, dan tombol buka/unduh PDF.
+4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket acak otomatis (`BPS-1607-YYYYMMDD-XXXXXXXXXX`), riwayat tiket tersimpan lokal di perangkat, tombol salin kode tiket, pembatasan laju (*rate limit*), dan cek status tiket tanpa menampilkan data pribadi pemohon.
+5. **Survei Kepuasan Konsumen**: Ringkasan indeks kepuasan pengguna lengkap dengan grafik batang rincian skor per aspek dan form penilaian bintang skala 1–5.
+6. **Tentang & Kebijakan Privasi**: Informasi Pelayanan Statistik Terpadu (PST) BPS Kabupaten Banyuasin, atribusi resmi sumber data, dan kebijakan privasi pengguna.
 
 ---
 

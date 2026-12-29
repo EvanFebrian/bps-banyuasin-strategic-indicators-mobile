@@ -40,6 +40,11 @@ class _IndicatorsPageState extends State<IndicatorsPage> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Tentang & Kebijakan Privasi',
+            onPressed: () => context.push('/about'),
+            icon: const Icon(Icons.info_outline_rounded),
+          ),
+          IconButton(
             tooltip: 'Muat ulang',
             onPressed: () => context.read<IndicatorsCubit>().loadAll(),
             icon: const Icon(Icons.refresh_rounded),
