@@ -17,6 +17,7 @@ Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (
 4. **Layanan Audiensi & Permohonan Data**: Form pengajuan layanan terpadu dengan validasi, kode tiket acak otomatis (`BPS-1607-YYYYMMDD-XXXXXXXXXX`), riwayat tiket tersimpan lokal di perangkat, tombol salin kode tiket, pembatasan laju (*rate limit*), dan cek status tiket tanpa menampilkan data pribadi pemohon.
 5. **Survei Kepuasan Konsumen**: Ringkasan indeks kepuasan pengguna lengkap dengan grafik batang rincian skor per aspek dan form penilaian bintang skala 1–5.
 6. **Tentang & Kebijakan Privasi**: Informasi Pelayanan Statistik Terpadu (PST) BPS Kabupaten Banyuasin, atribusi resmi sumber data, dan kebijakan privasi pengguna.
+7. **Mode Tampilan (Terang / Gelap / Sistem)**: Dukungan tema Material 3 *Light Mode* dan *Dark Mode* yang preferensinya tersimpan secara lokal di perangkat.
 
 ---
 

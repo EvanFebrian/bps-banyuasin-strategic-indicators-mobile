@@ -1,4 +1,5 @@
 import 'package:bps_banyuasin_mobile/core/di/injection.dart';
+import 'package:bps_banyuasin_mobile/core/theme/theme_cubit.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/domain/entities/indicator_entities.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/domain/repositories/indicators_repository.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/presentation/cubit/indicators_cubit.dart';
@@ -14,6 +15,7 @@ import 'package:bps_banyuasin_mobile/features/survey/domain/repositories/survey_
 import 'package:bps_banyuasin_mobile/features/survey/presentation/cubit/survey_cubit.dart';
 import 'package:bps_banyuasin_mobile/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockIndicatorsRepository extends Mock implements IndicatorsRepository {}
@@ -97,9 +99,13 @@ void main() {
       () => ServiceRequestCubit(reqRepo),
     );
     sl.registerFactory<SurveyCubit>(() => SurveyCubit(surveyRepo));
+    sl.registerLazySingleton<ThemeCubit>(ThemeCubit.new);
   });
 
   tearDown(() async {
+    if (sl.isRegistered<ThemeCubit>()) {
+      await sl<ThemeCubit>().close();
+    }
     await sl.reset();
   });
 
@@ -107,6 +113,7 @@ void main() {
     await tester.pumpWidget(const SiBanyuasinApp());
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.brightness_auto_outlined), findsOneWidget);
     expect(find.text('Indikator'), findsOneWidget);
     expect(find.text('Berita'), findsOneWidget);
     expect(find.text('Publikasi'), findsOneWidget);

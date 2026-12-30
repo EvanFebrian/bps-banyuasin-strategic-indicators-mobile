@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../../domain/entities/indicator_entities.dart';
 import '../cubit/indicators_cubit.dart';
@@ -39,6 +40,38 @@ class _IndicatorsPageState extends State<IndicatorsPage> {
           ],
         ),
         actions: [
+          BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, themeMode) {
+              final icon = switch (themeMode) {
+                ThemeMode.dark => Icons.dark_mode_outlined,
+                ThemeMode.light => Icons.light_mode_outlined,
+                ThemeMode.system => Icons.brightness_auto_outlined,
+              };
+              return PopupMenuButton<ThemeMode>(
+                tooltip: 'Ubah tema tampilan',
+                icon: Icon(icon),
+                onSelected: (mode) =>
+                    context.read<ThemeCubit>().setThemeMode(mode),
+                itemBuilder: (context) => [
+                  CheckedPopupMenuItem(
+                    value: ThemeMode.system,
+                    checked: themeMode == ThemeMode.system,
+                    child: const Text('Ikuti Sistem'),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: ThemeMode.light,
+                    checked: themeMode == ThemeMode.light,
+                    child: const Text('Mode Terang'),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: ThemeMode.dark,
+                    checked: themeMode == ThemeMode.dark,
+                    child: const Text('Mode Gelap'),
+                  ),
+                ],
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Tentang & Kebijakan Privasi',
             onPressed: () => context.push('/about'),
@@ -234,6 +267,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -241,14 +275,14 @@ class _SectionTitle extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF102A43),
+                color: colorScheme.onSurface,
               ),
         ),
         const SizedBox(height: 2),
         Text(
           subtitle,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.blueGrey.shade600,
+                color: colorScheme.onSurfaceVariant,
               ),
         ),
       ],
@@ -301,13 +335,14 @@ class _KpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final isUp = indicator.trend == 'up';
     final isDown = indicator.trend == 'down';
     final badgeColor = isUp
         ? AppTheme.accentGreen
         : isDown
             ? AppTheme.accentOrange
-            : Colors.blueGrey;
+            : colorScheme.onSurfaceVariant;
     final trendIcon = isUp
         ? Icons.trending_up_rounded
         : isDown
@@ -328,7 +363,7 @@ class _KpiCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: Colors.blueGrey.shade500,
+                  color: colorScheme.onSurfaceVariant,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -337,19 +372,19 @@ class _KpiCard extends StatelessWidget {
                 indicator.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1E293B),
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 indicator.value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.primaryBlue,
+                  color: colorScheme.primary,
                 ),
               ),
               Text(
@@ -358,7 +393,7 @@ class _KpiCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  color: Colors.blueGrey.shade600,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 6),
@@ -401,6 +436,7 @@ class _TableSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -413,12 +449,12 @@ class _TableSummaryCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryBlue.withValues(alpha: 0.1),
+                  color: colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.table_chart_rounded,
-                  color: AppTheme.primaryBlue,
+                  color: colorScheme.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -428,10 +464,10 @@ class _TableSummaryCard extends StatelessWidget {
                   children: [
                     Text(
                       table.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF102A43),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -439,7 +475,7 @@ class _TableSummaryCard extends StatelessWidget {
                       '${table.category} • Periode ${table.period} • Satuan: ${table.unit}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.blueGrey.shade600,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

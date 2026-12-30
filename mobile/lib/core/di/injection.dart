@@ -22,6 +22,7 @@ import '../../features/survey/domain/repositories/survey_repository.dart';
 import '../../features/survey/presentation/cubit/survey_cubit.dart';
 import '../network/api_client.dart';
 import '../storage/local_cache_service.dart';
+import '../theme/theme_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -33,6 +34,7 @@ Future<void> configureDependencies() async {
   final prefs = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(prefs);
   sl.registerLazySingleton<LocalCacheService>(() => LocalCacheService(sl()));
+  sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit(cacheService: sl()));
   sl.registerLazySingleton<ApiClient>(ApiClient.new);
 
   // Indicators

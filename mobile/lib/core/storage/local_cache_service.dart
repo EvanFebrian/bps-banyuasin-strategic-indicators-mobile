@@ -20,6 +20,7 @@ class LocalCacheService {
   static const String _cachePrefix = 'cache_';
   static const String _bookmarksKey = 'bookmarked_tables';
   static const String _ticketHistoryKey = 'recent_service_tickets';
+  static const String _themeModeKey = 'app_theme_mode';
 
   Future<void> saveJson(String key, dynamic data) async {
     final payload = jsonEncode({
@@ -84,5 +85,13 @@ class LocalCacheService {
     final trimmed = updated.take(10).toList();
     await _prefs.setStringList(_ticketHistoryKey, trimmed);
     return trimmed;
+  }
+
+  String getThemeMode() {
+    return _prefs.getString(_themeModeKey) ?? 'system';
+  }
+
+  Future<void> saveThemeMode(String mode) async {
+    await _prefs.setString(_themeModeKey, mode);
   }
 }
