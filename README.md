@@ -1,5 +1,7 @@
 # BPS Banyuasin Strategic Indicators Mobile
 
+[![CI](https://github.com/EvanFebrian/bps-banyuasin-strategic-indicators-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/EvanFebrian/bps-banyuasin-strategic-indicators-mobile/actions/workflows/ci.yml)
+
 **Aplikasi Mobile Visualisasi Tabel Indikator Strategis, Representasi Grafik, & Panduan Interpretasi Data Statistik — BPS Kabupaten Banyuasin**
 
 Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (kode wilayah `1607`). Fokus utama proyek ini adalah menyajikan **Tabel Indikator Strategis** resmi yang nyaman dibaca di layar smartphone (kolom pertama terkunci / *sticky column*), dilengkapi **representasi grafik interaktif** serta **panduan cara membaca dan menginterpretasi data** pada setiap tabel agar tren sosial-ekonomi daerah lebih mudah dipahami masyarakat, akademisi, dan pemangku kebijakan.
@@ -25,8 +27,9 @@ Monorepo aplikasi mobile publik dan REST API untuk **BPS Kabupaten Banyuasin** (
 
 ```text
 bps-banyuasin-strategic-indicators-mobile/
-├── backend/   # Laravel REST API + Service Layer + Caching + SQLite/MySQL
-└── mobile/    # Flutter (Clean Architecture + BLoC/Cubit + GoRouter + Dio + GetIt)
+├── .github/workflows/ci.yml  # GitHub Actions CI (Laravel Tests + Flutter Analyze & Tests)
+├── backend/                  # Laravel REST API + Service Layer + Caching + SQLite/MySQL
+└── mobile/                   # Flutter (Clean Architecture + BLoC/Cubit + GoRouter + Dio + GetIt)
 ```
 
 - **Mobile (`mobile/`)**: Flutter, `flutter_bloc` (Cubit), `go_router`, `dio`, `get_it`, `data_table_2`, `fl_chart`, `shared_preferences`, `url_launcher`, `intl`, unit & widget tests (`bloc_test`, `mocktail`).
@@ -120,3 +123,12 @@ cd mobile
 flutter analyze
 flutter test
 ```
+
+---
+
+## CI/CD (GitHub Actions)
+
+Repositori ini menggunakan workflow otomatis di [`.github/workflows/ci.yml`](.github/workflows/ci.yml) yang berjalan pada setiap `push` dan `pull_request` ke branch `main` (serta pemicu manual `workflow_dispatch`):
+
+- **Backend (Laravel Tests)**: Menyiapkan PHP 8.4 beserta ekstensi yang dibutuhkan, menginstal dependensi Composer dengan cache, menyiapkan `.env` pengujian, lalu menjalankan `php artisan test` menggunakan database SQLite in-memory.
+- **Mobile (Flutter Analyze & Tests)**: Menyiapkan Flutter channel `stable` dengan cache, menginstal paket melalui `flutter pub get`, menjalankan analisis statis `flutter analyze`, dan menjalankan unit serta widget test dengan `flutter test`.
