@@ -1,10 +1,16 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/app_status_badge.dart';
+import '../../../../core/widgets/app_surfaces.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../../domain/entities/indicator_entities.dart';
 import '../cubit/indicators_cubit.dart';
@@ -18,6 +24,7 @@ class IndicatorsPage extends StatefulWidget {
 
 class _IndicatorsPageState extends State<IndicatorsPage> {
   final TextEditingController _searchController = TextEditingController();
+  final GlobalKey _tablesSectionKey = GlobalKey();
 
   @override
   void dispose() {
@@ -25,233 +32,288 @@ class _IndicatorsPageState extends State<IndicatorsPage> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppConfig.appName),
-            Text(
-              AppConfig.appSubtitle,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w400),
-            ),
-          ],
-        ),
-        actions: [
-          BlocBuilder<ThemeCubit, ThemeMode>(
-            builder: (context, themeMode) {
-              final icon = switch (themeMode) {
-                ThemeMode.dark => Icons.dark_mode_outlined,
-                ThemeMode.light => Icons.light_mode_outlined,
-                ThemeMode.system => Icons.brightness_auto_outlined,
-              };
-              return PopupMenuButton<ThemeMode>(
-                tooltip: 'Ubah tema tampilan',
-                icon: Icon(icon),
-                onSelected: (mode) =>
-                    context.read<ThemeCubit>().setThemeMode(mode),
-                itemBuilder: (context) => [
-                  CheckedPopupMenuItem(
-                    value: ThemeMode.system,
-                    checked: themeMode == ThemeMode.system,
-                    child: const Text('Ikuti Sistem'),
-                  ),
-                  CheckedPopupMenuItem(
-                    value: ThemeMode.light,
-                    checked: themeMode == ThemeMode.light,
-                    child: const Text('Mode Terang'),
-                  ),
-                  CheckedPopupMenuItem(
-                    value: ThemeMode.dark,
-                    checked: themeMode == ThemeMode.dark,
-                    child: const Text('Mode Gelap'),
-                  ),
-                ],
-              );
-            },
-          ),
-          IconButton(
-            tooltip: 'Tentang & Kebijakan Privasi',
-            onPressed: () => context.push('/about'),
-            icon: const Icon(Icons.info_outline_rounded),
-          ),
-          IconButton(
-            tooltip: 'Muat ulang',
-            onPressed: () => context.read<IndicatorsCubit>().loadAll(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: BlocBuilder<IndicatorsCubit, IndicatorsState>(
-        builder: (context, state) {
-          if (state.status == IndicatorsStatus.initial ||
-              (state.status == IndicatorsStatus.loading &&
-                  state.indicators.isEmpty)) {
-            return const LoadingView(
-              message: 'Memuat indikator strategis Banyuasin...',
-            );
-          }
-
-          if (state.status == IndicatorsStatus.failure &&
-              state.indicators.isEmpty) {
-            return ErrorRetryView(
-              message: state.errorMessage ?? 'Terjadi kesalahan.',
-              onRetry: () => context.read<IndicatorsCubit>().loadAll(),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () => context.read<IndicatorsCubit>().loadAll(),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              children: [
-                if (state.fromCache) const OfflineBanner(),
-                _buildHeroBanner(),
-                const SizedBox(height: 18),
-                const _SectionTitle(
-                  title: 'Indikator Strategis Utama',
-                  subtitle: 'Ketuk kartu untuk membuka tabel & grafik detail',
-                ),
-                const SizedBox(height: 10),
-                _KpiGrid(indicators: state.indicators),
-                const SizedBox(height: 22),
-                const _SectionTitle(
-                  title: 'Tabel Data Strategis',
-                  subtitle: 'Filter kategori atau cari judul tabel',
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (value) =>
-                      context.read<IndicatorsCubit>().search(value),
-                  onChanged: (value) {
-                    if (value.isEmpty) {
-                      context.read<IndicatorsCubit>().search('');
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Cari tabel (mis. penduduk, IPM, kemiskinan)...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              context.read<IndicatorsCubit>().search('');
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.clear_rounded),
-                          )
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: IndicatorsState.categories.map((cat) {
-                      final selected = state.selectedCategory == cat;
-                      final label = cat == 'Tersimpan' &&
-                              state.bookmarkedIds.isNotEmpty
-                          ? 'Tersimpan (${state.bookmarkedIds.length})'
-                          : cat;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(label),
-                          selected: selected,
-                          onSelected: (_) =>
-                              context.read<IndicatorsCubit>().selectCategory(cat),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (state.tables.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 28),
-                    child: EmptyStateView(
-                      title: 'Tabel tidak ditemukan',
-                      subtitle:
-                          'Coba ubah kata kunci pencarian atau pilih kategori "Semua".',
-                      icon: Icons.table_chart_outlined,
-                    ),
-                  )
-                else
-                  ...state.tables.map(
-                    (table) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _TableSummaryCard(
-                        table: table,
-                        isBookmarked: state.bookmarkedIds.contains(table.id),
-                        onTap: () async {
-                          await context.push('/indicators/tables/${table.id}');
-                          if (context.mounted) {
-                            context.read<IndicatorsCubit>().refreshBookmarks();
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
+  void _scrollToTables() {
+    final targetContext = _tablesSectionKey.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: AppTokens.motionDuration(context),
+      curve: Curves.easeOutCubic,
+      alignment: 0.04,
     );
   }
 
-  Widget _buildHeroBanner() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.primaryBlue, Color(0xFF1565C0)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AppBackdrop(
+        child: Column(
+          children: [
+            _HomeHeader(
+              onRefresh: () => context.read<IndicatorsCubit>().loadAll(),
+            ),
+            Expanded(
+              child: BlocBuilder<IndicatorsCubit, IndicatorsState>(
+                builder: (context, state) {
+                  if (state.status == IndicatorsStatus.initial ||
+                      (state.status == IndicatorsStatus.loading &&
+                          state.indicators.isEmpty)) {
+                    return const LoadingView(
+                      message: 'Sedang memuat data statistik Banyuasin...',
+                    );
+                  }
+
+                  if (state.status == IndicatorsStatus.failure &&
+                      state.indicators.isEmpty) {
+                    return ErrorRetryView(
+                      message: state.errorMessage ??
+                          'Terjadi gangguan saat mengambil data dari server.',
+                      onRetry: () => context.read<IndicatorsCubit>().loadAll(),
+                    );
+                  }
+
+                  return RefreshIndicator(
+                    onRefresh: () => context.read<IndicatorsCubit>().loadAll(),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.spaceMd,
+                        AppTokens.spaceMd,
+                        AppTokens.spaceMd,
+                        AppTokens.spaceXl,
+                      ),
+                      children: [
+                        if (state.fromCache) const OfflineBanner(),
+                        _HeroHighlightCard(
+                          indicatorCount: state.indicators.length,
+                          tableCount: state.tables.length,
+                          onExploreTables: _scrollToTables,
+                        ),
+                        const SizedBox(height: AppTokens.spaceLg),
+                        const _SectionHeader(
+                          title: 'Ringkasan Data Utama',
+                          subtitle:
+                              'Ketuk kartu untuk melihat tabel, grafik, dan artinya.',
+                        ),
+                        const SizedBox(height: AppTokens.spaceSm),
+                        _KpiGrid(indicators: state.indicators),
+                        const SizedBox(height: AppTokens.spaceXl),
+                        Container(
+                          key: _tablesSectionKey,
+                          child: const _SectionHeader(
+                            title: 'Daftar Tabel Data',
+                            subtitle:
+                                'Pilih topik atau ketik kata kunci yang ingin Anda cari.',
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.spaceSm),
+                        AppTextField(
+                          controller: _searchController,
+                          hintText:
+                              'Cari data (misal: penduduk, kemiskinan)...',
+                          prefixIcon: Icons.search_rounded,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: (value) =>
+                              context.read<IndicatorsCubit>().search(value),
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              context.read<IndicatorsCubit>().search('');
+                            }
+                          },
+                          onClear: () {
+                            _searchController.clear();
+                            context.read<IndicatorsCubit>().search('');
+                          },
+                        ),
+                        const SizedBox(height: AppTokens.spaceSm),
+                        _CategoryFilterBar(
+                          selectedCategory: state.selectedCategory,
+                          bookmarkedCount: state.bookmarkedIds.length,
+                          onSelected: (cat) => context
+                              .read<IndicatorsCubit>()
+                              .selectCategory(cat),
+                        ),
+                        const SizedBox(height: AppTokens.spaceMd),
+                        if (state.tables.isEmpty)
+                          EmptyStateView(
+                            title: 'Tabel belum ditemukan',
+                            subtitle:
+                                'Coba gunakan kata kunci lain atau pilih topik "Semua".',
+                            icon: Icons.table_chart_outlined,
+                            action: state.selectedCategory != 'Semua' ||
+                                    _searchController.text.isNotEmpty
+                                ? AppButton(
+                                    label: 'Tampilkan Semua Tabel',
+                                    icon: Icons.restart_alt_rounded,
+                                    variant: AppButtonVariant.secondary,
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      context
+                                          .read<IndicatorsCubit>()
+                                          .selectCategory('Semua');
+                                      context
+                                          .read<IndicatorsCubit>()
+                                          .search('');
+                                    },
+                                  )
+                                : null,
+                          )
+                        else
+                          ...state.tables.map(
+                            (table) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppTokens.spaceSm,
+                              ),
+                              child: _TableSummaryCard(
+                                table: table,
+                                isBookmarked:
+                                    state.bookmarkedIds.contains(table.id),
+                                onTap: () async {
+                                  await context
+                                      .push('/indicators/tables/${table.id}');
+                                  if (context.mounted) {
+                                    context
+                                        .read<IndicatorsCubit>()
+                                        .refreshBookmarks();
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-        borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+    );
+  }
+}
+
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({required this.onRefresh});
+
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPageHeader(
+      leadingIcon: Icons.analytics_rounded,
+      title: AppConfig.appName,
+      subtitle: 'Data Statistik Resmi BPS Banyuasin',
+      actions: [
+        BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeMode) {
+            final icon = switch (themeMode) {
+              ThemeMode.dark => Icons.dark_mode_outlined,
+              ThemeMode.light => Icons.light_mode_outlined,
+              ThemeMode.system => Icons.brightness_auto_outlined,
+            };
+            return AppLabeledActionButton(
+              icon: icon,
+              label: 'Tampilan',
+              tooltip: 'Ubah tema warna dan mode tampilan',
+              onPressed: () => AppAppearanceSheet.show(context),
+            );
+          },
+        ),
+        AppLabeledActionButton(
+          icon: Icons.info_outline_rounded,
+          label: 'Info',
+          tooltip: 'Tentang aplikasi dan kebijakan privasi',
+          onPressed: () => context.push('/about'),
+        ),
+        AppLabeledActionButton(
+          icon: Icons.refresh_rounded,
+          label: 'Muat Ulang',
+          tooltip: 'Perbarui data terbaru',
+          onPressed: onRefresh,
+        ),
+      ],
+    );
+  }
+}
+
+class _HeroHighlightCard extends StatelessWidget {
+  const _HeroHighlightCard({
+    required this.indicatorCount,
+    required this.tableCount,
+    required this.onExploreTables,
+  });
+
+  final int indicatorCount;
+  final int tableCount;
+  final VoidCallback onExploreTables;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      borderColor: Colors.white.withValues(alpha: 0.38),
+      gradient: const LinearGradient(
+        colors: [AppTokens.bpsBlue, AppTokens.bpsBlueDark],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white.withValues(alpha: 0.20),
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.35),
+              ),
             ),
-            child: const Icon(
-              Icons.analytics_rounded,
-              color: Colors.white,
-              size: 32,
-            ),
-          ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Data Statistik Resmi',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Kabupaten Banyuasin (Kode Wilayah 1607)',
-                  style: TextStyle(
-                    color: Color(0xFFE3F2FD),
-                    fontSize: 12.5,
+                Icon(Icons.verified_rounded, color: Colors.white, size: 18),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'BPS Kabupaten Banyuasin • 1607',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          const Text(
+            'Lihat Data Statistik Daerah dengan Mudah',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.w800,
+              height: 1.28,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Text(
+            'Tersedia $indicatorCount data utama dan $tableCount tabel resmi lengkap dengan grafik serta penjelasannya.',
+            style: const TextStyle(
+              color: Color(0xFFF0F9FF),
+              fontSize: 16,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          AppButton(
+            label: 'Lihat Daftar Tabel Data',
+            icon: Icons.table_chart_rounded,
+            variant: AppButtonVariant.cta,
+            fullWidth: true,
+            onPressed: onExploreTables,
           ),
         ],
       ),
@@ -259,30 +321,26 @@ class _IndicatorsPageState extends State<IndicatorsPage> {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, required this.subtitle});
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
-              ),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           subtitle,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppTokens.onSurfaceMuted(context),
               ),
         ),
       ],
@@ -297,14 +355,18 @@ class _KpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scaledBody = MediaQuery.textScalerOf(context).scale(16);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;
-        final itemWidth =
-            (constraints.maxWidth - ((crossAxisCount - 1) * 10)) / crossAxisCount;
+        final useTwoColumns = constraints.maxWidth >= 640 && scaledBody <= 19;
+        final spacing = AppTokens.spaceSm;
+        final itemWidth = useTwoColumns
+            ? (constraints.maxWidth - spacing) / 2
+            : constraints.maxWidth;
+
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: spacing,
+          runSpacing: spacing,
           children: indicators.map((indicator) {
             return SizedBox(
               width: itemWidth,
@@ -335,90 +397,215 @@ class _KpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final isUp = indicator.trend == 'up';
     final isDown = indicator.trend == 'down';
-    final badgeColor = isUp
-        ? AppTheme.accentGreen
+
+    final trendTone = isUp
+        ? AppStatusTone.positive
         : isDown
-            ? AppTheme.accentOrange
-            : colorScheme.onSurfaceVariant;
+            ? AppStatusTone.warning
+            : AppStatusTone.neutral;
     final trendIcon = isUp
         ? Icons.trending_up_rounded
         : isDown
             ? Icons.trending_down_rounded
             : Icons.trending_flat_rounded;
+    final trendWord = isUp
+        ? 'Naik'
+        : isDown
+            ? 'Turun'
+            : 'Tetap';
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(13),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final valueColor = AppTokens.primaryText(context);
+    final mutedColor = AppTokens.onSurfaceMuted(context);
+
+    return SolidCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                indicator.category.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurfaceVariant,
-                  letterSpacing: 0.5,
-                ),
+              AppStatusBadge(
+                label: indicator.category,
+                icon: Icons.label_outline_rounded,
+                tone: AppStatusTone.info,
               ),
-              const SizedBox(height: 5),
               Text(
-                indicator.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                'Tahun ${indicator.period}',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+                  color: mutedColor,
                 ),
               ),
-              const SizedBox(height: 8),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            indicator.title,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppTokens.onSurface(context),
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
               Text(
                 indicator.value,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 28,
                   fontWeight: FontWeight.w800,
-                  color: colorScheme.primary,
+                  color: valueColor,
+                  height: 1.2,
                 ),
               ),
               Text(
-                '${indicator.unit} • ${indicator.period}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                indicator.unit,
                 style: TextStyle(
-                  fontSize: 11,
-                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: mutedColor,
                 ),
               ),
-              const SizedBox(height: 6),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppStatusBadge(
+                label: '$trendWord • ${indicator.change}',
+                icon: trendIcon,
+                tone: trendTone,
+              ),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(trendIcon, size: 15, color: badgeColor),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      indicator.change,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: badgeColor,
-                      ),
+                  Text(
+                    'Lihat Tabel',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: valueColor,
                     ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 20,
+                    color: valueColor,
                   ),
                 ],
               ),
             ],
           ),
-        ),
+        ],
       ),
+    );
+  }
+}
+
+class _CategoryFilterBar extends StatelessWidget {
+  const _CategoryFilterBar({
+    required this.selectedCategory,
+    required this.bookmarkedCount,
+    required this.onSelected,
+  });
+
+  final String selectedCategory;
+  final int bookmarkedCount;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = AppTokens.bpsBlueDark;
+    final inactiveBg = AppTokens.solidSurface(context);
+    final inactiveFg = AppTokens.onSurface(context);
+    final border = isDark ? AppTokens.darkBorder : AppTokens.lightBorder;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: IndicatorsState.categories.map((cat) {
+        final selected = selectedCategory == cat;
+        final label = cat == 'Tersimpan' && bookmarkedCount > 0
+            ? 'Tersimpan ($bookmarkedCount)'
+            : cat;
+        final icon = switch (cat) {
+          'Tersimpan' => Icons.bookmark_rounded,
+          'Kependudukan' => Icons.people_outline_rounded,
+          'Sosial' => Icons.school_outlined,
+          'Ekonomi' => Icons.account_balance_wallet_outlined,
+          _ => Icons.apps_rounded,
+        };
+
+        return Semantics(
+          button: true,
+          selected: selected,
+          label: 'Filter topik $label',
+          child: Material(
+            color: selected ? activeBg : inactiveBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              side: BorderSide(
+                color: selected ? activeBg : border,
+                width: 1.3,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => onSelected(cat),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppTokens.minTouchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        selected ? Icons.check_circle_rounded : icon,
+                        size: 20,
+                        color: selected ? Colors.white : inactiveFg,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: selected ? Colors.white : inactiveFg,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }
@@ -436,66 +623,94 @@ class _TableSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = AppTokens.primaryText(context);
+    final iconBg = isDark
+        ? const Color(0xFF14314A)
+        : AppTokens.bpsBlue.withValues(alpha: 0.12);
+
+    return SolidCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   Icons.table_chart_rounded,
-                  color: colorScheme.primary,
+                  color: accent,
+                  size: 26,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      table.title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${table.category} • Periode ${table.period} • Satuan: ${table.unit}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  table.title,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppTokens.onSurface(context),
+                    height: 1.35,
+                  ),
                 ),
-              ),
-              if (isBookmarked) ...[
-                const Icon(
-                  Icons.bookmark_rounded,
-                  size: 18,
-                  color: AppTheme.accentOrange,
-                ),
-                const SizedBox(width: 4),
-              ],
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Colors.blueGrey,
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            'Topik: ${table.category} • Tahun ${table.period} • Satuan: ${table.unit}',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppTokens.onSurfaceMuted(context),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (isBookmarked)
+                const AppStatusBadge(
+                  label: 'Tersimpan',
+                  icon: Icons.bookmark_rounded,
+                  tone: AppStatusTone.warning,
+                )
+              else
+                const SizedBox.shrink(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Buka Tabel',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 20,
+                    color: accent,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

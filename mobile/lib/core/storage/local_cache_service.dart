@@ -21,6 +21,7 @@ class LocalCacheService {
   static const String _bookmarksKey = 'bookmarked_tables';
   static const String _ticketHistoryKey = 'recent_service_tickets';
   static const String _themeModeKey = 'app_theme_mode';
+  static const String _solidSurfaceModeKey = 'app_solid_surface_mode';
 
   Future<void> saveJson(String key, dynamic data) async {
     final payload = jsonEncode({
@@ -93,5 +94,13 @@ class LocalCacheService {
 
   Future<void> saveThemeMode(String mode) async {
     await _prefs.setString(_themeModeKey, mode);
+  }
+
+  bool getSolidSurfaceMode() {
+    return _prefs.getBool(_solidSurfaceModeKey) ?? false;
+  }
+
+  Future<void> saveSolidSurfaceMode(bool enabled) async {
+    await _prefs.setBool(_solidSurfaceModeKey, enabled);
   }
 }

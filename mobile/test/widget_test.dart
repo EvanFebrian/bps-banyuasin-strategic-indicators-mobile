@@ -1,4 +1,5 @@
 import 'package:bps_banyuasin_mobile/core/di/injection.dart';
+import 'package:bps_banyuasin_mobile/core/theme/display_preference_cubit.dart';
 import 'package:bps_banyuasin_mobile/core/theme/theme_cubit.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/domain/entities/indicator_entities.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/domain/repositories/indicators_repository.dart';
@@ -56,7 +57,19 @@ void main() {
           category: any(named: 'category'),
           keyword: any(named: 'keyword'),
         )).thenAnswer(
-      (_) async => const IndicatorsResult(data: []),
+      (_) async => const IndicatorsResult(
+        data: [
+          StatTableSummary(
+            id: 'penduduk-kecamatan',
+            title: 'Jumlah Penduduk Menurut Kecamatan di Kabupaten Banyuasin',
+            category: 'Kependudukan',
+            unit: 'Jiwa',
+            period: '2025',
+            updatedAt: '2026-05-01',
+            source: 'BPS Kabupaten Banyuasin',
+          ),
+        ],
+      ),
     );
     when(() => indicatorsRepo.getBookmarkedIds()).thenReturn(const <String>{});
 
@@ -100,25 +113,113 @@ void main() {
     );
     sl.registerFactory<SurveyCubit>(() => SurveyCubit(surveyRepo));
     sl.registerLazySingleton<ThemeCubit>(ThemeCubit.new);
+    sl.registerLazySingleton<DisplayPreferenceCubit>(
+      DisplayPreferenceCubit.new,
+    );
   });
 
   tearDown(() async {
     if (sl.isRegistered<ThemeCubit>()) {
       await sl<ThemeCubit>().close();
     }
+    if (sl.isRegistered<DisplayPreferenceCubit>()) {
+      await sl<DisplayPreferenceCubit>().close();
+    }
     await sl.reset();
   });
 
-  testWidgets('renders all 5 bottom navigation destinations', (tester) async {
+  testWidgets('renders all 5 bottom navigation destinations and Home labels',
+      (tester) async {
     await tester.pumpWidget(const SiBanyuasinApp());
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.brightness_auto_outlined), findsOneWidget);
-    expect(find.text('Indikator'), findsOneWidget);
+    expect(find.text('Tampilan'), findsOneWidget);
+    expect(find.text('Info'), findsOneWidget);
+    expect(find.text('Muat Ulang'), findsOneWidget);
+    expect(find.text('Beranda'), findsOneWidget);
     expect(find.text('Berita'), findsOneWidget);
     expect(find.text('Publikasi'), findsOneWidget);
     expect(find.text('Layanan'), findsOneWidget);
     expect(find.text('Survei'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Jumlah Penduduk'),
+      200,
+      scrollable: scrollable,
+    );
     expect(find.text('Jumlah Penduduk'), findsOneWidget);
+    expect(find.textContaining('Naik'), findsOneWidget);
+  });
+
+  testWidgets(
+      'renders Home cleanly on small screen (360x640) with large font (1.5x) without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(
+          size: Size(360, 640),
+          textScaler: TextScaler.linear(1.5),
+          disableAnimations: true,
+        ),
+        child: SiBanyuasinApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('SiBanyuasin'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Jumlah Penduduk'),
+      200,
+      scrollable: scrollable,
+    );
+    expect(find.text('Jumlah Penduduk'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Daftar Tabel Data'),
+      200,
+      scrollable: scrollable,
+    );
+    expect(find.text('Daftar Tabel Data'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Open appearance sheet and toggle solid mode fallback
+    await tester.tap(find.text('Tampilan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengaturan Tampilan'), findsOneWidget);
+    expect(find.text('Tampilan Solid (Hemat Performa)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final sheetScrollable = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Tampilan Solid (Hemat Performa)'),
+      200,
+      scrollable: sheetScrollable.first,
+    );
+    await tester.tap(find.text('Tampilan Solid (Hemat Performa)'));
+    await tester.pumpAndSettle();
+    expect(sl<DisplayPreferenceCubit>().state, isTrue);
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Selesai'),
+      200,
+      scrollable: sheetScrollable.first,
+    );
+    await tester.tap(find.text('Selesai'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

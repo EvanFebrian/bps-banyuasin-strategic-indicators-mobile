@@ -18,6 +18,7 @@ import '../../features/service_request/presentation/pages/service_request_page.d
 import '../../features/survey/presentation/cubit/survey_cubit.dart';
 import '../../features/survey/presentation/pages/survey_page.dart';
 import '../di/injection.dart';
+import '../widgets/app_bottom_nav.dart';
 
 GoRouter createAppRouter() {
   return GoRouter(
@@ -141,38 +142,38 @@ class _MainShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
+      bottomNavigationBar: AppBottomNavBar(
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) {
           navigationShell.goBranch(
             index,
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.analytics_outlined),
-            selectedIcon: Icon(Icons.analytics_rounded),
-            label: 'Indikator',
+        items: const [
+          AppNavItem(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
+            label: 'Beranda',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.article_outlined),
-            selectedIcon: Icon(Icons.article_rounded),
+          AppNavItem(
+            icon: Icons.article_outlined,
+            selectedIcon: Icons.article_rounded,
             label: 'Berita',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book_rounded),
+          AppNavItem(
+            icon: Icons.menu_book_outlined,
+            selectedIcon: Icons.menu_book_rounded,
             label: 'Publikasi',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.assignment_outlined),
-            selectedIcon: Icon(Icons.assignment_rounded),
+          AppNavItem(
+            icon: Icons.support_agent_outlined,
+            selectedIcon: Icons.support_agent_rounded,
             label: 'Layanan',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.rate_review_outlined),
-            selectedIcon: Icon(Icons.rate_review_rounded),
+          AppNavItem(
+            icon: Icons.star_outline_rounded,
+            selectedIcon: Icons.star_rounded,
             label: 'Survei',
           ),
         ],
