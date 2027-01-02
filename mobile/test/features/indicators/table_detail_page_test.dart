@@ -1,3 +1,4 @@
+import 'package:bps_banyuasin_mobile/core/theme/app_theme.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/domain/entities/indicator_entities.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/domain/repositories/indicators_repository.dart';
 import 'package:bps_banyuasin_mobile/features/indicators/presentation/cubit/table_detail_cubit.dart';
@@ -67,6 +68,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
         home: BlocProvider.value(
           value: cubit,
           child: const TableDetailPage(tableId: 'ipm-banyuasin'),
@@ -76,6 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.copy_all_rounded), findsOneWidget);
+    expect(find.text('Salin Data'), findsOneWidget);
+    expect(find.text('Simpan'), findsOneWidget);
     expect(find.text('Tabel'), findsOneWidget);
     expect(find.text('Grafik & Interpretasi'), findsOneWidget);
     expect(find.text('Cara Baca'), findsNothing);
@@ -128,6 +132,81 @@ void main() {
       find.text('Menembus kategori Tinggi sejak 2023.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+      'renders TableDetailPage cleanly on small screen (360x640) with large font (1.5x) without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(360, 640),
+          textScaler: TextScaler.linear(1.5),
+          disableAnimations: true,
+        ),
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: BlocProvider.value(
+            value: cubit,
+            child: const TableDetailPage(tableId: 'ipm-banyuasin'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // Buka bottom sheet salin data & tutup kembali
+    await tester.tap(find.text('Salin Data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Salin Tabel (Format CSV)'), findsOneWidget);
+    expect(find.text('Salin Ringkasan Data'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final sheetScrollable = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Tutup'),
+      200,
+      scrollable: sheetScrollable.first,
+    );
+    await tester.tap(find.text('Tutup'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // Pindah ke tab Grafik & Interpretasi lalu gulir sampai footer
+    final listScrollable = find.byType(ListView);
+    await tester.scrollUntilVisible(
+      find.text('Grafik & Interpretasi'),
+      150,
+      scrollable: find.descendant(
+        of: listScrollable,
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.ensureVisible(find.text('Grafik & Interpretasi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Grafik & Interpretasi'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Catatan Konsep & Metodologi BPS'),
+      250,
+      scrollable: find.descendant(
+        of: listScrollable,
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text('Catatan Konsep & Metodologi BPS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   test('toCsvString and toSummaryText format table content cleanly', () {
